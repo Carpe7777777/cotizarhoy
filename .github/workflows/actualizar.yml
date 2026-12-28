@@ -1,0 +1,39 @@
+name: Actualizar cotizaciones
+
+on:
+  schedule:
+    # Lunes a viernes — Horarios en Argentina (ART = UTC-3)
+    - cron: '30 13 * * 1-5' # 10:30 hs ART (apertura de mercado)
+    - cron: '0 17 * * 1-5'  # 14:00 hs ART (mediodía)
+    - cron: '30 20 * * 1-5' # 17:30 hs ART (cierre de mercado)
+  workflow_dispatch: # Permite ejecutar manualmente desde la pestaña Actions
+
+permissions:
+  contents: write
+
+jobs:
+  update-rates:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Clonar repositorio
+        uses: actions/checkout@v4
+
+      - name: Configurar Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Consultar fuentes y validar cotizaciones
+        run: python3 scripts/actualizar_cotizaciones.py
+
+      - name: Guardar cambios en data/cotizaciones.json
+        run: |
+          if git diff --quiet data/cotizaciones.json; then
+            echo "Sin cambios nuevos en cotizaciones."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/cotizaciones.json
+          git commit -m "chore: actualizar cotizaciones ($(TZ=America/Argentina/Buenos_Aires date '+%d/%m/%Y %H:%M ART'))"
+          git push

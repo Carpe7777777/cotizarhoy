@@ -1,0 +1,1148 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CotizarHoy — Cotizaciones del dólar, euro y real en Argentina</title>
+  <meta name="description" content="Cotizaciones actualizadas del dólar oficial, blue, MEP, CCL, cripto, tarjeta, euro y real en Argentina con fuentes oficiales (BCRA y BNA), conversor cruzado y comparativa para pagar en el exterior." />
+  <style>
+    :root {
+      --bg: #f6f7f9;
+      --card: #ffffff;
+      --card-subtle: #f1f3f6;
+      --border: #e2e6ec;
+      --border-soft: #eef0f4;
+      --text: #111827;
+      --muted: #5b6472;
+      --primary: #0f766e;
+      --primary-fg: #ffffff;
+      --secondary: #e6f4f2;
+      --secondary-fg: #0f5f59;
+      --success: #15803d;
+      --warning: #b45309;
+      --warning-bg: #fef3c7;
+      --error: #b91c1c;
+      --chart-1: #0f766e;
+      --chart-2: #1d4ed8;
+      --chart-3: #b45309;
+      --chart-4: #475569;
+      --shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+      --radius: 14px;
+    }
+
+    [data-theme="dark"] {
+      --bg: #0c1117;
+      --card: #141b24;
+      --card-subtle: #1b2430;
+      --border: #263140;
+      --border-soft: #1f2937;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --primary: #2dd4bf;
+      --primary-fg: #06211e;
+      --secondary: #133230;
+      --secondary-fg: #5eead4;
+      --success: #4ade80;
+      --warning: #f59e0b;
+      --warning-bg: rgba(245, 158, 11, 0.14);
+      --error: #f87171;
+      --chart-1: #2dd4bf;
+      --chart-2: #60a5fa;
+      --chart-3: #fbbf24;
+      --chart-4: #94a3b8;
+      --shadow: none;
+    }
+
+    * { box-sizing: border-box; }
+    html, body { margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      font-size: 14px;
+      line-height: 1.45;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .tabular { font-variant-numeric: tabular-nums; }
+    .container { max-width: 1120px; margin: 0 auto; padding: 20px 16px 40px; }
+    @media (min-width: 640px) { .container { padding: 24px 24px 48px; } }
+
+    button, input, select { font-family: inherit; }
+    button:focus-visible, input:focus-visible, select:focus-visible {
+      outline: 2px solid var(--primary);
+      outline-offset: 2px;
+    }
+
+    /* Header */
+    .header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--border);
+    }
+    .brand { display: flex; align-items: center; gap: 12px; min-width: 0; }
+    .logo {
+      width: 40px; height: 40px; border-radius: 12px;
+      background: var(--primary); color: var(--primary-fg);
+      display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+    }
+    .brand h1 { margin: 0; font-size: 20px; font-weight: 700; letter-spacing: -0.02em; }
+    .brand p { margin: 2px 0 0; font-size: 12px; color: var(--muted); }
+
+    .header-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+    .status-pill {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 6px 10px; border-radius: 9px;
+      background: var(--card); border: 1px solid var(--border);
+      font-size: 12px; color: var(--muted);
+    }
+    .dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+    .dot-ok { background: var(--success); }
+    .dot-warn { background: var(--warning); }
+
+    .btn {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 7px 12px; border-radius: 9px; font-size: 12px; font-weight: 600;
+      border: 1px solid var(--border); background: var(--card); color: var(--text);
+      cursor: pointer; transition: opacity 0.15s, border-color 0.15s;
+    }
+    .btn:hover { border-color: var(--primary); }
+    .btn-primary {
+      background: var(--primary); color: var(--primary-fg); border-color: var(--primary);
+    }
+    .btn-primary:hover { opacity: 0.9; }
+
+    /* Tabs */
+    .tabs {
+      display: flex; gap: 4px; overflow-x: auto; scrollbar-width: none;
+      border-bottom: 1px solid var(--border); margin-top: 12px;
+    }
+    .tabs::-webkit-scrollbar { display: none; }
+    .tab-btn {
+      white-space: nowrap; background: transparent; border: none;
+      border-bottom: 2px solid transparent; padding: 11px 14px;
+      font-size: 13.5px; font-weight: 600; color: var(--muted);
+      cursor: pointer; display: inline-flex; align-items: center; gap: 6px;
+      transition: color 0.15s, border-color 0.15s;
+    }
+    .tab-btn:hover { color: var(--text); }
+    .tab-btn.active { color: var(--text); border-bottom-color: var(--primary); }
+    .badge-count {
+      padding: 1px 6px; border-radius: 999px; font-size: 11px;
+      background: var(--warning); color: #ffffff; font-weight: 700;
+    }
+
+    /* Sections */
+    .panel { display: none; margin-top: 20px; animation: fade 0.2s ease-out; }
+    .panel.active { display: block; }
+    @keyframes fade { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+
+    .section-head {
+      display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between;
+      gap: 10px; margin-bottom: 12px;
+    }
+    .section-head h2 { margin: 0; font-size: 16px; font-weight: 700; }
+    .section-head p { margin: 2px 0 0; font-size: 12px; color: var(--muted); }
+
+    /* Segmented toggle */
+    .seg {
+      display: inline-flex; padding: 3px; gap: 2px; border-radius: 10px;
+      background: var(--card); border: 1px solid var(--border);
+    }
+    .seg-subtle { background: var(--card-subtle); }
+    .seg button {
+      border: none; background: transparent; color: var(--muted);
+      font-size: 12px; font-weight: 600; padding: 5px 10px;
+      border-radius: 7px; cursor: pointer; transition: background 0.15s, color 0.15s;
+    }
+    .seg button.active { background: var(--primary); color: var(--primary-fg); }
+
+    /* Grids & Cards */
+    .summary-grid {
+      display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; margin-bottom: 24px;
+    }
+    @media (min-width: 900px) { .summary-grid { grid-template-columns: repeat(4, 1fr); } }
+
+    .card-grid {
+      display: grid; grid-template-columns: 1fr; gap: 12px;
+    }
+    @media (min-width: 600px) { .card-grid { grid-template-columns: repeat(2, 1fr); } }
+    @media (min-width: 960px) { .card-grid { grid-template-columns: repeat(3, 1fr); } }
+
+    .two-col {
+      display: grid; grid-template-columns: 1fr; gap: 14px;
+    }
+    @media (min-width: 900px) { .two-col { grid-template-columns: 2fr 3fr; } }
+
+    .card {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 16px; box-shadow: var(--shadow);
+    }
+    .kpi-label { font-size: 12px; color: var(--muted); }
+    .kpi-value { font-size: 23px; font-weight: 700; letter-spacing: -0.02em; margin-top: 6px; }
+    .kpi-sub { font-size: 12px; color: var(--muted); margin-top: 4px; }
+
+    .quote-card {
+      text-align: left; width: 100%; background: var(--card);
+      border: 1px solid var(--border); border-radius: var(--radius);
+      padding: 16px; box-shadow: var(--shadow); cursor: pointer;
+      display: flex; flex-direction: column; gap: 12px;
+      color: var(--text); transition: transform 0.15s, border-color 0.15s;
+    }
+    .quote-card:hover { transform: translateY(-1px); border-color: var(--primary); }
+    .qc-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
+    .qc-title { font-size: 14px; font-weight: 700; display: flex; align-items: center; gap: 6px; }
+    .qc-tag { font-size: 12px; color: var(--muted); margin-top: 2px; }
+    .qc-code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 12px; font-weight: 700; padding: 2px 6px; border-radius: 6px;
+      background: var(--secondary); color: var(--secondary-fg);
+    }
+    .qc-prices { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .qc-prices .right { text-align: right; }
+    .qc-price-val { font-size: 18px; font-weight: 700; margin-top: 2px; }
+    .qc-foot {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      padding-top: 10px; border-top: 1px solid var(--border-soft);
+      font-size: 12px; color: var(--muted);
+    }
+    .warn-chip {
+      font-size: 11px; font-weight: 700; padding: 1px 6px; border-radius: 5px;
+      background: var(--warning); color: #ffffff;
+    }
+
+    /* Table */
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; min-width: 660px; font-size: 13.5px; }
+    th {
+      text-align: left; font-size: 12px; font-weight: 600; color: var(--muted);
+      padding: 12px 14px; border-bottom: 1px solid var(--border);
+    }
+    td { padding: 12px 14px; border-bottom: 1px solid var(--border-soft); }
+    tr:last-child td { border-bottom: none; }
+    .text-right { text-align: right; }
+    .pill-mod {
+      display: inline-block; padding: 2px 8px; border-radius: 6px;
+      font-size: 12px; font-weight: 600; background: var(--card-subtle); color: var(--text);
+    }
+    .pill-mod.billetes { background: var(--primary); color: var(--primary-fg); }
+    .pill-mod.ref { background: var(--secondary); color: var(--secondary-fg); }
+
+    /* Forms */
+    .field { display: flex; flex-direction: column; gap: 6px; margin-bottom: 14px; }
+    .field label, .field-label { font-size: 12px; font-weight: 600; color: var(--muted); }
+    .input, .select {
+      width: 100%; padding: 10px 12px; border-radius: 10px;
+      border: 1px solid var(--border); background: var(--bg);
+      color: var(--text); font-size: 14px;
+    }
+    .input-lg { font-size: 18px; font-weight: 700; }
+
+    /* Rows */
+    .row-item {
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      padding: 12px 0; border-bottom: 1px solid var(--border-soft);
+    }
+    .row-item:last-child { border-bottom: none; }
+    .row-item.highlight {
+      padding: 12px; margin-bottom: 8px; border-radius: 10px;
+      background: var(--bg); border: 1px solid var(--border);
+    }
+
+    /* Country chips */
+    .chips { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 4px; margin-bottom: 14px; scrollbar-width: none; }
+    .chips::-webkit-scrollbar { display: none; }
+    .chip {
+      white-space: nowrap; padding: 8px 14px; border-radius: 10px;
+      border: 1px solid var(--border); background: var(--card); color: var(--text);
+      font-size: 12.5px; font-weight: 600; cursor: pointer; transition: border-color 0.15s;
+    }
+    .chip:hover { border-color: var(--primary); }
+    .chip.active { background: var(--primary); color: var(--primary-fg); border-color: var(--primary); }
+
+    /* Ranking */
+    .rank-item {
+      padding: 12px 14px; border-radius: 12px; border: 1px solid var(--border-soft);
+      background: var(--bg); margin-bottom: 10px;
+    }
+    .rank-item.best { border-color: var(--success); }
+    .rank-top { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; margin-bottom: 8px; }
+    .bar-bg { height: 6px; border-radius: 999px; background: var(--card); overflow: hidden; }
+    .bar-fill { height: 100%; border-radius: 999px; transition: width 0.25s ease; }
+
+    /* Alert box */
+    .note-box {
+      margin-top: 14px; padding: 12px 14px; border-radius: 12px;
+      background: var(--card); border: 1px solid var(--border);
+      font-size: 12.5px; color: var(--muted); line-height: 1.5;
+    }
+    .note-box strong { color: var(--text); }
+
+    .text-success { color: var(--success); }
+    .text-warning { color: var(--warning); }
+    .text-error { color: var(--error); }
+    .text-primary { color: var(--primary); }
+
+    /* Checks */
+    .check-row { display: flex; gap: 12px; padding: 14px 16px; border-bottom: 1px solid var(--border-soft); }
+    .check-row:last-child { border-bottom: none; }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed; inset: 0; z-index: 50;
+      background: rgba(0, 0, 0, 0.5);
+      display: none; align-items: center; justify-content: center; padding: 16px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      width: 100%; max-width: 440px; border-radius: 16px;
+      background: var(--card); border: 1px solid var(--border); padding: 20px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.25);
+    }
+
+    /* Footer */
+    footer {
+      margin-top: 32px; padding-top: 16px; border-top: 1px solid var(--border);
+      display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px;
+      font-size: 12px; color: var(--muted);
+    }
+
+    .error-banner {
+      display: none; margin-top: 16px; padding: 12px 14px; border-radius: 12px;
+      background: var(--warning-bg); border: 1px solid var(--warning);
+      color: var(--text); font-size: 12.5px;
+    }
+    .error-banner.open { display: block; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header class="header">
+      <div class="brand">
+        <div class="logo" aria-hidden="true">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 2v20" />
+            <path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6" />
+          </svg>
+        </div>
+        <div>
+          <h1>CotizarHoy</h1>
+          <p>Actualización automática: 10:30 · 14:00 · 17:30 hs ART (lunes a viernes)</p>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <div class="status-pill" id="status-pill">
+          <span class="dot dot-ok" id="status-dot"></span>
+          <span id="status-text">Cargando datos…</span>
+        </div>
+        <button type="button" class="btn" id="btn-theme" aria-label="Cambiar tema">Tema</button>
+        <button type="button" class="btn btn-primary" id="btn-reload">Recargar</button>
+      </div>
+    </header>
+
+    <div class="error-banner" id="load-error"></div>
+
+    <nav class="tabs" role="tablist" aria-label="Secciones">
+      <button type="button" role="tab" class="tab-btn active" data-tab="tablero">Tablero</button>
+      <button type="button" role="tab" class="tab-btn" data-tab="comparativa">Comparativa oficial</button>
+      <button type="button" role="tab" class="tab-btn" data-tab="evolucion">Evolución</button>
+      <button type="button" role="tab" class="tab-btn" data-tab="conversor">Conversor</button>
+      <button type="button" role="tab" class="tab-btn" data-tab="pagar">Cómo pagar</button>
+      <button type="button" role="tab" class="tab-btn" data-tab="calidad">
+        <span>Control de calidad</span>
+        <span class="badge-count" id="warn-badge" style="display:none;">0</span>
+      </button>
+    </nav>
+
+    <!-- TABLERO -->
+    <section id="panel-tablero" class="panel active">
+      <div class="summary-grid" id="summary-grid"></div>
+
+      <div class="section-head">
+        <div>
+          <h2>Cotizaciones del dólar</h2>
+          <p>Tocá cualquier tarjeta para ver fuente, spread y validación.</p>
+        </div>
+        <div class="seg" role="group" aria-label="Filtrar dólares">
+          <button type="button" class="filter-btn active" data-filter="todos">Todos</button>
+          <button type="button" class="filter-btn" data-filter="oficial">Oficiales</button>
+          <button type="button" class="filter-btn" data-filter="mercado">Mercado</button>
+        </div>
+      </div>
+      <div class="card-grid" id="dolares-grid"></div>
+
+      <div class="section-head" style="margin-top: 26px;">
+        <div>
+          <h2>Otras monedas</h2>
+          <p id="monedas-subtitle">Pizarra minorista Banco Nación (billetes). El Real ya está dividido por 100.</p>
+        </div>
+        <div class="seg" role="group" aria-label="Modalidad">
+          <button type="button" class="mode-btn active" data-mode="billetes">Billetes (BNA)</button>
+          <button type="button" class="mode-btn" data-mode="divisas">Divisas / BCRA</button>
+        </div>
+      </div>
+      <div class="card-grid" id="monedas-grid"></div>
+    </section>
+
+    <!-- COMPARATIVA -->
+    <section id="panel-comparativa" class="panel">
+      <div class="section-head">
+        <div>
+          <h2>Cruce de fuentes: Dólar, Euro y Real</h2>
+          <p>Separa pizarra minorista (<strong>Billetes</strong>) de mercado mayorista/transferencias (<strong>Divisas</strong>).</p>
+        </div>
+      </div>
+      <div class="card" style="padding: 0;">
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Moneda</th>
+                <th>Fuente</th>
+                <th>Modalidad</th>
+                <th class="text-right">Compra</th>
+                <th class="text-right">Venta / Ref.</th>
+                <th class="text-right">Spread</th>
+                <th>Actualización</th>
+              </tr>
+            </thead>
+            <tbody id="comparativa-body"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- EVOLUCIÓN -->
+    <section id="panel-evolucion" class="panel">
+      <div class="section-head">
+        <div>
+          <h2>Evolución histórica real (últimos 10 registros)</h2>
+          <p>Datos de ArgentinaDatos y API oficial del BCRA.</p>
+        </div>
+        <div class="seg" role="group" aria-label="Serie">
+          <button type="button" class="chart-group-btn active" data-chart-group="dolares">Dólares (venta)</button>
+          <button type="button" class="chart-group-btn" data-chart-group="bcra">BCRA Oficial</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px; margin-bottom:12px; font-size:12px;">
+          <div id="chart-legend" style="display:flex; flex-wrap:wrap; gap:12px;"></div>
+          <label id="outlier-wrap" style="display:inline-flex; align-items:center; gap:6px; color:var(--muted); cursor:pointer;">
+            <input type="checkbox" id="chk-outlier" checked />
+            <span id="outlier-label">Filtrar picos anómalos (&gt;15%)</span>
+          </label>
+        </div>
+        <div class="table-wrap">
+          <svg id="history-svg" viewBox="0 0 760 280" style="width:100%; min-width:520px; display:block;" role="img" aria-label="Gráfico de evolución"></svg>
+        </div>
+        <div style="display:flex; flex-wrap:wrap; justify-content:space-between; gap:8px; margin-top:10px; padding-top:10px; border-top:1px solid var(--border-soft); font-size:12px; color:var(--muted);">
+          <span id="chart-readout">Pasá el cursor o tocá el gráfico para ver cada fecha.</span>
+          <span id="chart-source" class="tabular"></span>
+        </div>
+      </div>
+      <div class="note-box" id="outlier-note" style="display:none;"></div>
+    </section>
+
+    <!-- CONVERSOR -->
+    <section id="panel-conversor" class="panel">
+      <div class="section-head">
+        <div>
+          <h2>Conversor y cruces directos</h2>
+          <p>Convertí entre USD, BRL, EUR y ARS usando paridad oficial BCRA o cruces en Argentina.</p>
+        </div>
+      </div>
+
+      <div class="two-col">
+        <div class="card">
+          <div class="field">
+            <label for="conv-amount">Monto</label>
+            <input id="conv-amount" class="input input-lg tabular" type="number" min="0" step="any" value="100" />
+          </div>
+          <div class="field">
+            <label for="conv-from">De (moneda origen)</label>
+            <select id="conv-from" class="select">
+              <option value="USD" selected>USD — Dólar estadounidense</option>
+              <option value="BRL">BRL — Real brasileño</option>
+              <option value="EUR">EUR — Euro</option>
+              <option value="ARS">ARS — Peso argentino</option>
+            </select>
+          </div>
+          <div style="text-align:center; margin: -4px 0 10px;">
+            <button type="button" class="btn" id="btn-swap">Invertir ⇄</button>
+          </div>
+          <div class="field">
+            <label for="conv-to">A (moneda destino)</label>
+            <select id="conv-to" class="select">
+              <option value="BRL" selected>BRL — Real brasileño</option>
+              <option value="USD">USD — Dólar estadounidense</option>
+              <option value="EUR">EUR — Euro</option>
+              <option value="ARS">ARS — Peso argentino</option>
+            </select>
+          </div>
+          <div class="field" style="margin-bottom:0;">
+            <span class="field-label">Operación (cruces vía ARS)</span>
+            <div class="seg seg-subtle" style="width:100%;">
+              <button type="button" class="side-btn active" data-side="venta" style="flex:1;">Precio Venta</button>
+              <button type="button" class="side-btn" data-side="compra" style="flex:1;">Precio Compra</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div style="display:flex; flex-wrap:wrap; justify-content:space-between; gap:8px; padding-bottom:10px; border-bottom:1px solid var(--border-soft); margin-bottom:4px;">
+            <strong id="conv-title">Comparativa USD → BRL</strong>
+            <span id="conv-sub" style="font-size:12px; color:var(--muted);" class="tabular"></span>
+          </div>
+          <div id="conv-results"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- CÓMO PAGAR -->
+    <section id="panel-pagar" class="panel">
+      <div class="section-head">
+        <div>
+          <h2>¿Cómo conviene pagar según país y moneda?</h2>
+          <p>Compará cuánto terminás pagando en pesos argentinos (ARS) según el medio de pago.</p>
+        </div>
+      </div>
+
+      <div class="chips" id="pay-chips"></div>
+
+      <div class="two-col">
+        <div class="card">
+          <div class="field">
+            <label for="pay-amount" id="pay-amount-label">Monto en Reales (BRL)</label>
+            <input id="pay-amount" class="input input-lg tabular" type="number" min="0" step="any" value="1000" />
+          </div>
+          <div class="field" id="pay-parity-wrap">
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+              <label for="pay-parity" id="pay-parity-label">Paridad (BRL por 1 USD)</label>
+              <button type="button" id="btn-reset-parity" style="background:none; border:none; color:var(--primary); font-size:12px; font-weight:600; cursor:pointer; padding:0;">Usar oficial</button>
+            </div>
+            <input id="pay-parity" class="input tabular" type="number" min="0.0001" step="any" />
+            <span id="pay-parity-note" style="font-size:12px; color:var(--muted);"></span>
+          </div>
+          <div class="note-box" style="margin-top:8px; background:var(--bg);">
+            <strong id="pay-tip-title"></strong>
+            <div id="pay-tip-body" style="margin-top:4px;"></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div style="display:flex; flex-wrap:wrap; align-items:flex-start; justify-content:space-between; gap:8px; padding-bottom:12px; border-bottom:1px solid var(--border-soft); margin-bottom:12px;">
+            <div>
+              <strong style="font-size:14px;">Ranking de menor a mayor costo</strong>
+              <div id="pay-sub" style="font-size:12px; color:var(--muted); margin-top:2px;" class="tabular"></div>
+            </div>
+            <span id="pay-savings" class="status-pill text-success tabular" style="font-weight:700;"></span>
+          </div>
+          <div id="pay-ranking"></div>
+          <p style="margin:12px 0 0; font-size:12px; color:var(--muted); border-top:1px solid var(--border-soft); padding-top:10px;">
+            <strong>Transparencia:</strong> usa la percepción vigente del <strong>30% (RG 5617)</strong> para Dólar Tarjeta. Las billeteras Pix y tarjetas pueden aplicar comisiones o reintegros propios.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- CONTROL DE CALIDAD -->
+    <section id="panel-calidad" class="panel">
+      <div class="section-head">
+        <div>
+          <h2>Auditoría y reglas de validación</h2>
+          <p>Ejecutadas automáticamente en cada corrida de GitHub Actions antes de publicar el JSON.</p>
+        </div>
+      </div>
+      <div class="card" style="padding:0;" id="checks-list"></div>
+    </section>
+
+    <footer>
+      <span id="footer-updated">CotizarHoy · Datos de BCRA, BNA, DolarApi y ArgentinaDatos.</span>
+      <span>Valores informativos y de referencia. No constituyen asesoramiento financiero.</span>
+    </footer>
+  </div>
+
+  <!-- Modal -->
+  <div class="modal-backdrop" id="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <div class="modal">
+      <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:10px; margin-bottom:14px;">
+        <div>
+          <div id="modal-tag" style="font-size:12px; color:var(--muted);"></div>
+          <h3 id="modal-title" style="margin:2px 0 0; font-size:18px;"></h3>
+        </div>
+        <button type="button" class="btn" id="modal-close" aria-label="Cerrar">×</button>
+      </div>
+      <div class="qc-prices" style="margin-bottom:14px;">
+        <div class="card" style="padding:12px; background:var(--bg);">
+          <div class="kpi-label">Compra</div>
+          <div id="modal-compra" class="qc-price-val tabular"></div>
+        </div>
+        <div class="card" style="padding:12px; background:var(--bg);">
+          <div class="kpi-label">Venta</div>
+          <div id="modal-venta" class="qc-price-val tabular"></div>
+        </div>
+      </div>
+      <div id="modal-meta"></div>
+      <div id="modal-note" class="note-box" style="background:var(--bg);"></div>
+    </div>
+  </div>
+
+  <script>
+    // ---------- Theme ----------
+    const savedTheme = localStorage.getItem('cotizarhoy-theme');
+    const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+    document.documentElement.setAttribute('data-theme', savedTheme || (prefersDark ? 'dark' : 'light'));
+
+    document.getElementById('btn-theme').addEventListener('click', () => {
+      const next = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+      document.documentElement.setAttribute('data-theme', next);
+      localStorage.setItem('cotizarhoy-theme', next);
+      if (DATA && currentTab === 'evolucion') renderChart(lastHoverIdx);
+    });
+
+    // ---------- Helpers ----------
+    const fmt = (n, dec = 2) => {
+      if (n === null || n === undefined || Number.isNaN(Number(n))) return '—';
+      return Number(n).toLocaleString('es-AR', { minimumFractionDigits: dec, maximumFractionDigits: dec });
+    };
+    const fmtPct = (n) => `${n > 0 ? '+' : ''}${n.toLocaleString('es-AR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}%`;
+
+    function sparkline(vals, colorVar = '--chart-1') {
+      if (!vals || vals.length < 2) return '';
+      const w = 88, h = 26, p = 3;
+      const min = Math.min(...vals), max = Math.max(...vals), span = max - min || 1;
+      const pts = vals.map((v, i) => `${(p + (i / (vals.length - 1)) * (w - p * 2)).toFixed(1)},${(h - p - ((v - min) / span) * (h - p * 2)).toFixed(1)}`).join(' ');
+      const last = pts.split(' ').pop().split(',');
+      return `<svg width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" aria-hidden="true"><polyline fill="none" stroke="var(${colorVar})" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" points="${pts}"/><circle cx="${last[0]}" cy="${last[1]}" r="2.3" fill="var(${colorVar})"/></svg>`;
+    }
+
+    // ---------- State ----------
+    let DATA = null;
+    let currentTab = 'tablero';
+    let currentFilter = 'todos';
+    let currentMode = 'billetes';
+    let currentChartGroup = 'dolares';
+    let currentSide = 'venta';
+    let currentDest = 'BR';
+    let lastHoverIdx = null;
+
+    function byId(list, id) { return (list || []).find(x => x.id === id); }
+    function monedaByCode(list, code) { return (list || []).find(x => x.codigo === code); }
+
+    // ---------- Renderers ----------
+    function renderAll() {
+      if (!DATA) return;
+      const okCount = Object.values(DATA.sourcesStatus || {}).filter(v => v === 'ok').length;
+      const total = Object.keys(DATA.sourcesStatus || {}).length;
+      const dot = document.getElementById('status-dot');
+      dot.className = `dot ${okCount === total ? 'dot-ok' : 'dot-warn'}`;
+      document.getElementById('status-text').textContent = `${okCount}/${total} fuentes OK · ${DATA.updatedLabel}`;
+      document.getElementById('footer-updated').textContent = `CotizarHoy · Actualizado: ${DATA.updatedLabel} · Cierre oficial: ${DATA.cierreOficial}`;
+
+      const warns = (DATA.checks || []).filter(c => c.status !== 'ok').length;
+      const badge = document.getElementById('warn-badge');
+      badge.textContent = warns;
+      badge.style.display = warns > 0 ? 'inline-block' : 'none';
+
+      renderSummary();
+      renderDolares();
+      renderMonedas();
+      renderComparativa();
+      renderChart(lastHoverIdx);
+      renderConversor();
+      initPayDestinations();
+      renderPayChips();
+      renderPagar();
+      renderChecks();
+    }
+
+    function renderSummary() {
+      const of = byId(DATA.dolares, 'oficial');
+      const bl = byId(DATA.dolares, 'blue');
+      const mep = byId(DATA.dolares, 'bolsa');
+      const usdDiv = monedaByCode(DATA.monedasDivisas, 'USD');
+      const ofV = of ? of.venta : 1;
+
+      const cards = [
+        { label: 'Dólar Oficial (BNA)', val: of ? `$ ${fmt(of.venta)}` : '—', sub: of ? `Compra $ ${fmt(of.compra)}` : '', cls: '' },
+        { label: 'Dólar Blue', val: bl ? `$ ${fmt(bl.venta)}` : '—', sub: bl ? `Brecha ${fmtPct(((bl.venta - ofV) / ofV) * 100)} vs Oficial` : '', cls: 'text-warning' },
+        { label: 'Dólar MEP (Bolsa)', val: mep ? `$ ${fmt(mep.venta)}` : '—', sub: mep ? `Brecha ${fmtPct(((mep.venta - ofV) / ofV) * 100)} vs Oficial` : '', cls: 'text-success' },
+        { label: 'BCRA / BNA Divisa', val: usdDiv ? `$ ${fmt(usdDiv.venta)}` : '—', sub: `Cierre oficial ${DATA.cierreOficial}`, cls: '' },
+      ];
+      document.getElementById('summary-grid').innerHTML = cards.map(c => `
+        <div class="card">
+          <div class="kpi-label">${c.label}</div>
+          <div class="kpi-value tabular">${c.val}</div>
+          <div class="kpi-sub tabular ${c.cls}">${c.sub}</div>
+        </div>
+      `).join('');
+    }
+
+    function renderDolares() {
+      const of = byId(DATA.dolares, 'oficial');
+      const ofV = of ? of.venta : 1;
+      const list = (DATA.dolares || []).filter(d => currentFilter === 'todos' || d.categoria === currentFilter);
+      document.getElementById('dolares-grid').innerHTML = list.map(d => {
+        const brecha = ((d.venta - ofV) / ofV) * 100;
+        const spread = d.venta - d.compra;
+        const isWarn = d.status === 'warn';
+        const cvar = isWarn ? '--warning' : (d.categoria === 'oficial' ? '--chart-1' : '--chart-2');
+        return `
+          <button type="button" class="quote-card" data-open-type="dolar" data-open-id="${d.id}">
+            <div class="qc-top">
+              <div>
+                <div class="qc-title">${d.nombre} ${isWarn ? '<span class="warn-chip">!</span>' : ''}</div>
+                <div class="qc-tag">${d.tag}</div>
+              </div>
+              ${sparkline(d.serie, cvar)}
+            </div>
+            <div class="qc-prices">
+              <div><div class="kpi-label">Compra</div><div class="qc-price-val tabular">$ ${fmt(d.compra)}</div></div>
+              <div class="right"><div class="kpi-label">Venta</div><div class="qc-price-val tabular">$ ${fmt(d.venta)}</div></div>
+            </div>
+            <div class="qc-foot tabular">
+              <span>${d.id === 'oficial' ? 'Referencia base' : `Brecha ${fmtPct(brecha)}`}</span>
+              <span>${d.fuente} · Spread $${fmt(spread)}</span>
+            </div>
+          </button>`;
+      }).join('');
+    }
+
+    function renderMonedas() {
+      const list = currentMode === 'billetes' ? (DATA.monedasBilletes || []) : (DATA.monedasDivisas || []);
+      document.getElementById('monedas-subtitle').textContent = currentMode === 'billetes'
+        ? 'Pizarra minorista Banco Nación (billetes). El Real ya está dividido por 100.'
+        : 'Cotización de divisas / transferencias (BNA Divisas, DolarApi y BCRA).';
+      document.getElementById('monedas-grid').innerHTML = list.map(m => `
+        <button type="button" class="quote-card" data-open-type="${currentMode}" data-open-id="${m.id}">
+          <div class="qc-top">
+            <div>
+              <div class="qc-title"><span class="qc-code">${m.codigo}</span>${m.nombre}</div>
+              <div class="qc-tag">${m.tag}</div>
+            </div>
+            ${m.serie ? sparkline(m.serie, '--chart-1') : ''}
+          </div>
+          <div class="qc-prices">
+            <div><div class="kpi-label">Compra</div><div class="qc-price-val tabular">$ ${fmt(m.compra)}</div></div>
+            <div class="right"><div class="kpi-label">Venta</div><div class="qc-price-val tabular">$ ${fmt(m.venta)}</div></div>
+          </div>
+          <div class="qc-foot tabular">
+            <span>${m.statusText}</span>
+            <span>${m.fecha}</span>
+          </div>
+        </button>`).join('');
+    }
+
+    function renderComparativa() {
+      document.getElementById('comparativa-body').innerHTML = (DATA.comparativa || []).map(r => {
+        const sp = r.compra !== null ? r.venta - r.compra : null;
+        const cls = r.mod === 'Billetes' ? 'billetes' : (r.mod === 'Referencia' ? 'ref' : '');
+        return `
+          <tr>
+            <td><strong>${r.moneda}</strong></td>
+            <td style="color:var(--muted);">${r.fuente}</td>
+            <td><span class="pill-mod ${cls}">${r.mod}</span></td>
+            <td class="text-right tabular">${r.compra !== null ? '$ ' + fmt(r.compra) : '—'}</td>
+            <td class="text-right tabular"><strong>$ ${fmt(r.venta)}</strong></td>
+            <td class="text-right tabular" style="color:var(--muted);">${sp !== null ? '$ ' + fmt(sp) : '—'}</td>
+            <td class="tabular" style="font-size:12px; color:var(--muted);">${r.fecha}</td>
+          </tr>`;
+      }).join('');
+    }
+
+    function renderChart(hoverIdx = null) {
+      const svg = document.getElementById('history-svg');
+      const isDol = currentChartGroup === 'dolares';
+      const ds = isDol ? DATA.historyDolares : DATA.historyBcra;
+      document.getElementById('outlier-wrap').style.display = isDol ? 'inline-flex' : 'none';
+      document.getElementById('chart-source').textContent = ds.note || '';
+
+      const noteEl = document.getElementById('outlier-note');
+      if (isDol && DATA.mepOutlier) {
+        const o = DATA.mepOutlier;
+        noteEl.style.display = 'block';
+        noteEl.innerHTML = `<strong>Outlier real detectado:</strong> en <strong>MEP</strong> el <strong>${o.fecha}</strong> se reportó <strong>$ ${fmt(o.valorReportado)}</strong> (${fmtPct(o.variacionPct)} vs $ ${fmt(o.valorPrevio)}). Destildá el filtro de arriba para verlo.`;
+      } else {
+        noteEl.style.display = 'none';
+      }
+
+      const filterOn = document.getElementById('chk-outlier').checked;
+      const series = (ds.series || []).filter(s => !s.hidden && s.values && s.values.length).map(s => ({
+        ...s,
+        pts: (!filterOn && s.rawValues) ? s.rawValues : s.values
+      }));
+      if (!series.length || !ds.labels.length) {
+        svg.innerHTML = '';
+        return;
+      }
+
+      document.getElementById('chart-legend').innerHTML = series.map(s => `
+        <span style="display:inline-flex; align-items:center; gap:6px;">
+          <span style="width:12px; height:2px; background:var(${s.colorVar}); display:inline-block;"></span>
+          <span>${s.name}</span>
+        </span>`).join('');
+
+      const W = 760, H = 280, pL = 62, pR = 20, pT = 18, pB = 34;
+      const plotW = W - pL - pR, plotH = H - pT - pB;
+      const all = series.flatMap(s => s.pts);
+      const rMin = Math.min(...all), rMax = Math.max(...all), m = (rMax - rMin) * 0.12 || 10;
+      const minY = Math.floor((rMin - m) / 10) * 10, maxY = Math.ceil((rMax + m) / 10) * 10, spanY = maxY - minY || 1;
+      const n = ds.labels.length;
+      const xAt = i => pL + (i / (Math.max(1, n - 1))) * plotW;
+      const yAt = v => pT + plotH - ((v - minY) / spanY) * plotH;
+
+      let h = '';
+      for (let t = 0; t <= 4; t++) {
+        const val = minY + (t / 4) * spanY, y = yAt(val);
+        h += `<line x1="${pL}" y1="${y.toFixed(1)}" x2="${W - pR}" y2="${y.toFixed(1)}" stroke="var(--border)" stroke-dasharray="3,3" />`;
+        h += `<text x="${pL - 8}" y="${(y + 4).toFixed(1)}" text-anchor="end" fill="var(--muted)" font-size="12">$${Math.round(val).toLocaleString('es-AR')}</text>`;
+      }
+      ds.labels.forEach((lbl, i) => {
+        h += `<text x="${xAt(i).toFixed(1)}" y="${H - 10}" text-anchor="middle" fill="var(--muted)" font-size="12">${lbl}</text>`;
+      });
+      series.forEach(s => {
+        const d = s.pts.map((v, i) => `${i === 0 ? 'M' : 'L'}${xAt(i).toFixed(1)},${yAt(v).toFixed(1)}`).join(' ');
+        h += `<path d="${d}" fill="none" stroke="var(${s.colorVar})" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round" />`;
+      });
+      if (hoverIdx !== null && hoverIdx >= 0 && hoverIdx < n) {
+        const hx = xAt(hoverIdx);
+        h += `<line x1="${hx.toFixed(1)}" y1="${pT}" x2="${hx.toFixed(1)}" y2="${pT + plotH}" stroke="var(--muted)" opacity="0.6" />`;
+        series.forEach(s => {
+          h += `<circle cx="${hx.toFixed(1)}" cy="${yAt(s.pts[hoverIdx]).toFixed(1)}" r="4.5" fill="var(${s.colorVar})" stroke="var(--card)" stroke-width="2" />`;
+        });
+      }
+      const cw = plotW / Math.max(1, n - 1);
+      for (let i = 0; i < n; i++) {
+        h += `<rect data-idx="${i}" x="${Math.max(pL, xAt(i) - cw / 2).toFixed(1)}" y="${pT}" width="${cw.toFixed(1)}" height="${plotH}" fill="transparent" style="cursor:crosshair;" />`;
+      }
+      svg.innerHTML = h;
+
+      const ro = document.getElementById('chart-readout');
+      if (hoverIdx !== null && hoverIdx >= 0 && hoverIdx < n) {
+        ro.innerHTML = `<strong>${ds.labels[hoverIdx]}</strong> — ` + series.map(s => `${s.name}: <strong>$ ${fmt(s.pts[hoverIdx])}</strong>`).join(' · ');
+      } else {
+        ro.textContent = 'Pasá el cursor o tocá el gráfico para ver cada fecha.';
+      }
+      svg.querySelectorAll('rect[data-idx]').forEach(el => {
+        el.addEventListener('mouseenter', () => { lastHoverIdx = Number(el.dataset.idx); renderChart(lastHoverIdx); });
+        el.addEventListener('click', () => { lastHoverIdx = Number(el.dataset.idx); renderChart(lastHoverIdx); });
+      });
+    }
+
+    function currencyList(code, side) {
+      if (code === 'USD') return (DATA.dolares || []).map(d => ({ id: d.id, label: d.nombre, sub: d.tag, ars: d[side] }));
+      if (code === 'EUR') {
+        const b = monedaByCode(DATA.monedasBilletes, 'EUR');
+        const dv = monedaByCode(DATA.monedasDivisas, 'EUR');
+        const out = [];
+        if (b) out.push({ id: 'bna-billete', label: 'Euro BNA Billetes', sub: 'Ventanilla minorista', ars: b[side] });
+        if (dv) out.push({ id: 'divisas', label: 'Euro Divisas', sub: 'BNA / DolarApi', ars: dv[side] });
+        return out;
+      }
+      if (code === 'BRL') {
+        const b = monedaByCode(DATA.monedasBilletes, 'BRL');
+        const dv = monedaByCode(DATA.monedasDivisas, 'BRL');
+        const out = [];
+        if (b) out.push({ id: 'bna-billete', label: 'Real BNA Billetes', sub: 'Normalizado ÷ 100', ars: b[side] });
+        if (dv) out.push({ id: 'divisas', label: 'Real Divisas', sub: 'Oficial / DolarApi', ars: dv[side] });
+        return out;
+      }
+      return [];
+    }
+
+    function renderConversor() {
+      const amount = parseFloat(document.getElementById('conv-amount').value) || 0;
+      const from = document.getElementById('conv-from').value;
+      const to = document.getElementById('conv-to').value;
+      const sym = { ARS: '$', USD: 'US$', EUR: '€', BRL: 'R$' };
+      document.getElementById('conv-sub').textContent = `Base: ${fmt(amount, amount % 1 === 0 ? 0 : 2)} ${from} · ${currentSide === 'venta' ? 'Venta' : 'Compra'}`;
+      let rows = [];
+
+      if (from === to) {
+        document.getElementById('conv-title').textContent = `${from} → ${to}`;
+        rows = [{ label: 'Misma moneda', sub: 'Elegí dos monedas distintas', result: `${sym[to]} ${fmt(amount)}` }];
+      } else if (to === 'ARS') {
+        document.getElementById('conv-title').textContent = 'Equivalencia en Pesos (ARS)';
+        rows = currencyList(from, currentSide).map(r => ({ label: r.label, sub: `${r.sub} · 1 ${from} = $ ${fmt(r.ars)}`, result: `$ ${fmt(amount * r.ars)}` }));
+      } else if (from === 'ARS') {
+        document.getElementById('conv-title').textContent = `Equivalencia en ${to}`;
+        rows = currencyList(to, currentSide).map(r => ({ label: r.label, sub: `${r.sub} · 1 ${to} = $ ${fmt(r.ars)}`, result: `${sym[to]} ${fmt(amount / r.ars)}` }));
+      } else {
+        document.getElementById('conv-title').textContent = `Comparativa ${from} → ${to}`;
+        const u = DATA.paridades.usdPerUnit;
+        const bcraF = u[from] / u[to];
+        rows.push({
+          label: 'Paridad internacional oficial (BCRA)',
+          sub: `Tipo de pase directo · 1 ${from} = ${sym[to]} ${fmt(bcraF, bcraF < 1 ? 4 : 2)}`,
+          result: `${sym[to]} ${fmt(amount * bcraF)}`,
+          highlight: true
+        });
+        const fromL = currencyList(from, currentSide);
+        const toL = currencyList(to, currentSide);
+        const toB = toL.find(x => x.id === 'bna-billete') || toL[0];
+        if (from === 'USD' && toB) {
+          ['oficial', 'blue', 'bolsa', 'contadoconliqui', 'cripto', 'tarjeta'].forEach(id => {
+            const d = fromL.find(x => x.id === id);
+            if (!d) return;
+            const f = d.ars / toB.ars;
+            rows.push({ label: `${d.label} → ${toB.label}`, sub: `Vía ARS · 1 USD = ${sym[to]} ${fmt(f, f < 1 ? 4 : 2)}`, result: `${sym[to]} ${fmt(amount * f)}` });
+          });
+        } else if (to === 'USD') {
+          const fromB = fromL.find(x => x.id === 'bna-billete') || fromL[0];
+          ['oficial', 'blue', 'bolsa', 'contadoconliqui', 'cripto'].forEach(id => {
+            const d = toL.find(x => x.id === id);
+            if (!d || !fromB) return;
+            const f = fromB.ars / d.ars;
+            rows.push({ label: `${fromB.label} → ${d.label}`, sub: `Vía ARS · 1 ${from} = ${sym[to]} ${fmt(f, 4)}`, result: `${sym[to]} ${fmt(amount * f)}` });
+          });
+        } else if (fromL.length && toL.length) {
+          const fromB = fromL.find(x => x.id === 'bna-billete') || fromL[0];
+          const f = fromB.ars / toB.ars;
+          rows.push({ label: `${fromB.label} → ${toB.label}`, sub: `Vía ARS · 1 ${from} = ${sym[to]} ${fmt(f, f < 1 ? 4 : 2)}`, result: `${sym[to]} ${fmt(amount * f)}` });
+        }
+      }
+
+      document.getElementById('conv-results').innerHTML = rows.map(r => `
+        <div class="row-item ${r.highlight ? 'highlight' : ''}">
+          <div>
+            <div style="font-weight:${r.highlight ? 700 : 600};">${r.label}</div>
+            <div style="font-size:12px; color:var(--muted);" class="tabular">${r.sub}</div>
+          </div>
+          <div class="tabular ${r.highlight ? 'text-primary' : ''}" style="font-size:16px; font-weight:700; white-space:nowrap;">${r.result}</div>
+        </div>`).join('');
+    }
+
+    let PAY_DESTS = {};
+    function initPayDestinations() {
+      const p = DATA.paridades.unitsPerUsd;
+      const brlB = monedaByCode(DATA.monedasBilletes, 'BRL');
+      const eurB = monedaByCode(DATA.monedasBilletes, 'EUR');
+      const of = byId(DATA.dolares, 'oficial');
+      PAY_DESTS = {
+        BR: { code: 'BR', label: 'Brasil', cur: 'BRL', sym: 'R$', name: 'Reales (BRL)', def: 1000, parity: p.BRL, note: `Oficial BCRA (1 USD = R$ ${fmt(p.BRL, 2)}).`, localV: brlB ? brlB.venta : 300, pix: true, tipTitle: 'Clave para Brasil', tip: 'Pagando con débito en dólares o haciendo Stop Debit entre cierre y vencimiento evitás el 30% (RG 5617). Con Pix sumá el spread o reintegro propio de tu billetera.' },
+        US: { code: 'US', label: 'EE. UU.', cur: 'USD', sym: 'US$', name: 'Dólares (USD)', def: 100, parity: 1, note: 'Moneda directa en USD.', localV: of ? of.venta : 1655, pix: false, tipTitle: 'Clave para EE. UU. / compras en USD', tip: 'Cancelar la tarjeta con dólares en cuenta (Stop Debit) o usar débito USD evita el recargo del 30%.' },
+        EU: { code: 'EU', label: 'Europa', cur: 'EUR', sym: '€', name: 'Euros (EUR)', def: 100, parity: p.EUR, note: `Oficial BCRA (1 USD = € ${fmt(p.EUR, 4)}).`, localV: eurB ? eurB.venta : 1815, pix: false, tipTitle: 'Clave para Europa', tip: 'En el posnet elegí siempre cobrar en euros, nunca en pesos argentinos.' },
+        CL: { code: 'CL', label: 'Chile', cur: 'CLP', sym: 'CLP$', name: 'Pesos chilenos (CLP)', def: 100000, parity: p.CLP, note: `Estimado BCRA ÷ DolarApi (1 USD ≈ CLP$ ${fmt(p.CLP, 0)}).`, localV: null, pix: false, tipTitle: 'Clave para Chile', tip: 'BNA no publica billete CLP. Suele convenir pagar con tarjeta y cancelar en dólares.' },
+        UY: { code: 'UY', label: 'Uruguay', cur: 'UYU', sym: '$U', name: 'Pesos uruguayos (UYU)', def: 5000, parity: p.UYU, note: `Estimado BCRA ÷ DolarApi (1 USD ≈ $U ${fmt(p.UYU, 2)}).`, localV: null, pix: false, tipTitle: 'Clave para Uruguay', tip: 'Conviene pagar en moneda local o USD con tarjeta y cancelar en dólares para evitar el 30%.' }
+      };
+      if (!document.getElementById('pay-parity').value) {
+        document.getElementById('pay-parity').value = PAY_DESTS[currentDest].parity;
+      }
+    }
+
+    function renderPayChips() {
+      const box = document.getElementById('pay-chips');
+      box.innerHTML = Object.values(PAY_DESTS).map(d => `<button type="button" class="chip ${d.code === currentDest ? 'active' : ''}" data-dest="${d.code}">${d.label} · ${d.cur}</button>`).join('');
+      box.querySelectorAll('.chip').forEach(btn => btn.addEventListener('click', () => {
+        currentDest = btn.dataset.dest;
+        const d = PAY_DESTS[currentDest];
+        document.getElementById('pay-amount').value = d.def;
+        document.getElementById('pay-parity').value = d.parity;
+        renderPayChips();
+        renderPagar();
+      }));
+    }
+
+    function renderPagar() {
+      const d = PAY_DESTS[currentDest];
+      if (!d) return;
+      const amt = Math.max(0, parseFloat(document.getElementById('pay-amount').value) || 0);
+      document.getElementById('pay-amount-label').textContent = `Monto en ${d.name}`;
+      document.getElementById('pay-tip-title').textContent = d.tipTitle;
+      document.getElementById('pay-tip-body').textContent = d.tip;
+
+      const wrap = document.getElementById('pay-parity-wrap');
+      const pInput = document.getElementById('pay-parity');
+      let parity = d.parity;
+      if (d.cur === 'USD') {
+        wrap.style.display = 'none';
+        parity = 1;
+      } else {
+        wrap.style.display = 'flex';
+        document.getElementById('pay-parity-label').textContent = `Paridad (${d.cur} por 1 USD)`;
+        document.getElementById('pay-parity-note').textContent = d.note;
+        const parsed = parseFloat(pInput.value);
+        if (parsed > 0) parity = parsed; else pInput.value = d.parity;
+      }
+
+      const of = byId(DATA.dolares, 'oficial')?.venta || 1655;
+      const mep = byId(DATA.dolares, 'bolsa')?.venta || 1664.79;
+      const blue = byId(DATA.dolares, 'blue')?.venta || 1705;
+      const crip = byId(DATA.dolares, 'cripto')?.venta || 1749.86;
+      const tarj = byId(DATA.dolares, 'tarjeta')?.venta || (of * 1.3);
+      const usdEq = amt / parity;
+
+      const opts = [
+        { label: 'Débito / Crédito pagado con Dólar Oficial', sub: `Cuenta USD o Stop Debit · $${fmt(of)}`, ars: usdEq * of },
+        { label: 'Tarjeta pagada con Dólar MEP', sub: `Stop Debit con MEP · $${fmt(mep)}`, ars: usdEq * mep },
+        { label: 'Dólar Blue en efectivo', sub: `Comprado a $${fmt(blue)}`, ars: usdEq * blue },
+        { label: 'Tarjeta pagada en pesos (Dólar Tarjeta)', sub: `Oficial + 30% RG 5617 · $${fmt(tarj)}`, ars: usdEq * tarj, isTarj: true },
+      ];
+      if (d.localV && d.cur !== 'USD') {
+        opts.push({ label: `Efectivo ${d.cur} (BNA Billetes)`, sub: `Ventanilla BNA · $${fmt(d.localV)}`, ars: amt * d.localV });
+      }
+      if (d.pix) {
+        opts.push({ label: 'Pix / Billetera cripto (ref. Dólar Cripto)', sub: `Sin comisión de app · $${fmt(crip)}`, ars: usdEq * crip });
+      }
+
+      opts.sort((a, b) => a.ars - b.ars);
+      const best = opts[0], maxA = opts[opts.length - 1].ars || 1;
+      const tarjArs = usdEq * tarj;
+      const sav = tarjArs - best.ars;
+      const savPct = tarjArs > 0 ? (sav / tarjArs) * 100 : 0;
+
+      document.getElementById('pay-sub').textContent = d.cur === 'USD'
+        ? `Compra de ${d.sym} ${fmt(amt, amt % 1 === 0 ? 0 : 2)}`
+        : `${d.sym} ${fmt(amt, amt % 1 === 0 ? 0 : 2)} ≈ US$ ${fmt(usdEq)} (paridad ${fmt(parity, parity >= 10 ? 2 : 4)})`;
+      document.getElementById('pay-savings').textContent = amt > 0 ? `Ahorro $${fmt(sav, 0)} (${fmtPct(-savPct)})` : 'Ingresá un monto';
+
+      document.getElementById('pay-ranking').innerHTML = opts.map((o, i) => {
+        const isBest = i === 0;
+        const w = Math.max(8, (o.ars / maxA) * 100);
+        const col = isBest ? 'var(--success)' : (o.isTarj ? 'var(--error)' : 'var(--chart-1)');
+        return `
+          <div class="rank-item ${isBest ? 'best' : ''}">
+            <div class="rank-top">
+              <div>
+                <div style="font-weight:700; display:flex; flex-wrap:wrap; align-items:center; gap:6px;">
+                  <span>${o.label}</span>
+                  ${isBest ? '<span style="font-size:11px; padding:1px 6px; border-radius:5px; background:var(--success); color:#fff;">Más barato</span>' : ''}
+                </div>
+                <div style="font-size:12px; color:var(--muted);" class="tabular">${o.sub}</div>
+              </div>
+              <div style="text-align:right;" class="tabular">
+                <div style="font-size:16px; font-weight:700;">$ ${fmt(o.ars, 0)}</div>
+                <div style="font-size:12px; color:var(--muted);">${d.cur !== 'USD' ? `$ ${fmt(o.ars / (amt || 1), 2)} / ${d.cur}` : (isBest ? 'Menor costo' : `+ $${fmt(o.ars - best.ars, 0)}`)}</div>
+              </div>
+            </div>
+            <div class="bar-bg"><div class="bar-fill" style="width:${w.toFixed(1)}%; background:${col};"></div></div>
+          </div>`;
+      }).join('');
+    }
+
+    function renderChecks() {
+      document.getElementById('checks-list').innerHTML = (DATA.checks || []).map(c => {
+        const ok = c.status === 'ok';
+        return `
+          <div class="check-row">
+            <span class="dot ${ok ? 'dot-ok' : 'dot-warn'}" style="margin-top:6px;"></span>
+            <div style="flex:1;">
+              <div style="display:flex; justify-content:space-between; gap:8px;">
+                <strong>${c.title}</strong>
+                <span style="font-size:12px; font-weight:700;" class="${ok ? 'text-success' : 'text-warning'}">${ok ? 'OK' : 'Retenido'}</span>
+              </div>
+              <div style="font-size:12px; color:var(--muted); margin-top:2px;">${c.detail}</div>
+            </div>
+          </div>`;
+      }).join('');
+    }
+
+    // ---------- Modal ----------
+    function openModal(item) {
+      document.getElementById('modal-tag').textContent = item.tag || '';
+      document.getElementById('modal-title').textContent = item.nombre;
+      document.getElementById('modal-compra').textContent = `$ ${fmt(item.compra)}`;
+      document.getElementById('modal-venta').textContent = `$ ${fmt(item.venta)}`;
+      document.getElementById('modal-note').textContent = item.nota || '';
+      const ok = item.status !== 'warn';
+      document.getElementById('modal-meta').innerHTML = `
+        <div class="row-item"><span class="kpi-label">Fuente</span><strong>${item.fuente}</strong></div>
+        <div class="row-item"><span class="kpi-label">Actualización</span><strong class="tabular">${item.fecha}</strong></div>
+        <div class="row-item"><span class="kpi-label">Spread</span><strong class="tabular">$ ${fmt(item.venta - item.compra)}</strong></div>
+        <div class="row-item"><span class="kpi-label">Validación</span><strong class="${ok ? 'text-success' : 'text-warning'}">${item.statusText}</strong></div>`;
+      document.getElementById('modal-backdrop').classList.add('open');
+    }
+    const closeModal = () => document.getElementById('modal-backdrop').classList.remove('open');
+    document.getElementById('modal-close').addEventListener('click', closeModal);
+    document.getElementById('modal-backdrop').addEventListener('click', e => { if (e.target.id === 'modal-backdrop') closeModal(); });
+    document.addEventListener('keydown', e => { if (e.key === 'Escape') closeModal(); });
+
+    // ---------- Events ----------
+    document.querySelectorAll('.tab-btn').forEach(btn => btn.addEventListener('click', () => {
+      currentTab = btn.dataset.tab;
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b === btn));
+      document.querySelectorAll('.panel').forEach(p => p.classList.toggle('active', p.id === `panel-${currentTab}`));
+      if (DATA && currentTab === 'evolucion') renderChart(lastHoverIdx);
+    }));
+
+    document.querySelectorAll('.filter-btn').forEach(btn => btn.addEventListener('click', () => {
+      currentFilter = btn.dataset.filter;
+      document.querySelectorAll('.filter-btn').forEach(b => b.classList.toggle('active', b === btn));
+      if (DATA) renderDolares();
+    }));
+
+    document.querySelectorAll('.mode-btn').forEach(btn => btn.addEventListener('click', () => {
+      currentMode = btn.dataset.mode;
+      document.querySelectorAll('.mode-btn').forEach(b => b.classList.toggle('active', b === btn));
+      if (DATA) renderMonedas();
+    }));
+
+    document.querySelectorAll('.chart-group-btn').forEach(btn => btn.addEventListener('click', () => {
+      currentChartGroup = btn.dataset.chartGroup;
+      lastHoverIdx = null;
+      document.querySelectorAll('.chart-group-btn').forEach(b => b.classList.toggle('active', b === btn));
+      if (DATA) renderChart(null);
+    }));
+
+    document.getElementById('chk-outlier').addEventListener('change', () => DATA && renderChart(lastHoverIdx));
+    document.getElementById('history-svg').addEventListener('mouseleave', () => { lastHoverIdx = null; if (DATA) renderChart(null); });
+
+    document.getElementById('conv-amount').addEventListener('input', () => DATA && renderConversor());
+    document.getElementById('conv-from').addEventListener('change', () => DATA && renderConversor());
+    document.getElementById('conv-to').addEventListener('change', () => DATA && renderConversor());
+    document.getElementById('btn-swap').addEventListener('click', () => {
+      const a = document.getElementById('conv-from'), b = document.getElementById('conv-to');
+      [a.value, b.value] = [b.value, a.value];
+      if (DATA) renderConversor();
+    });
+    document.querySelectorAll('.side-btn').forEach(btn => btn.addEventListener('click', () => {
+      currentSide = btn.dataset.side;
+      document.querySelectorAll('.side-btn').forEach(b => b.classList.toggle('active', b === btn));
+      if (DATA) renderConversor();
+    }));
+
+    document.getElementById('pay-amount').addEventListener('input', () => DATA && renderPagar());
+    document.getElementById('pay-parity').addEventListener('input', () => DATA && renderPagar());
+    document.getElementById('btn-reset-parity').addEventListener('click', () => {
+      if (!DATA) return;
+      document.getElementById('pay-parity').value = PAY_DESTS[currentDest].parity;
+      renderPagar();
+    });
+
+    document.addEventListener('click', e => {
+      const card = e.target.closest('[data-open-id]');
+      if (!card || !DATA) return;
+      const t = card.dataset.openType, id = card.dataset.openId;
+      const pool = t === 'dolar' ? DATA.dolares : (t === 'billetes' ? DATA.monedasBilletes : DATA.monedasDivisas);
+      const found = byId(pool, id);
+      if (found) openModal(found);
+    });
+
+    // ---------- Fetch data/cotizaciones.json ----------
+    async function loadData() {
+      const errBox = document.getElementById('load-error');
+      errBox.classList.remove('open');
+      try {
+        const res = await fetch(`./data/cotizaciones.json?t=${Date.now()}`, { cache: 'no-store' });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        DATA = await res.json();
+        renderAll();
+      } catch (err) {
+        document.getElementById('status-dot').className = 'dot dot-warn';
+        document.getElementById('status-text').textContent = 'Error al leer JSON';
+        errBox.innerHTML = `<strong>No se pudo cargar <code>data/cotizaciones.json</code>.</strong> Si abriste el archivo directo desde tu PC, publicalo en GitHub Pages o servilo por HTTP local. Detalle: ${err.message}`;
+        errBox.classList.add('open');
+      }
+    }
+
+    document.getElementById('btn-reload').addEventListener('click', loadData);
+    loadData();
+  </script>
+</body>
+</html>
