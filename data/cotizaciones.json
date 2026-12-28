@@ -1,7 +1,7 @@
 {
-  "updatedAt": "2026-12-28T01:52:26.935897-03:00",
-  "updatedLabel": "28/12/2026 · 01:52 hs ART",
-  "cierreOficial": "2026-12-24",
+  "updatedAt": "2026-12-28T20:27:42.614211-03:00",
+  "updatedLabel": "28/12/2026 · 20:27 hs ART",
+  "cierreOficial": "2026-12-28",
   "sourcesStatus": {
     "dolarapi_dolares": "ok",
     "dolarapi_cotizaciones": "ok",
@@ -13,15 +13,15 @@
   "paridades": {
     "usdPerUnit": {
       "USD": 1.0,
-      "EUR": 1.0712,
-      "BRL": 0.177057
+      "EUR": 1.0668,
+      "BRL": 0.17588
     },
     "unitsPerUsd": {
       "USD": 1.0,
-      "BRL": 5.6479,
-      "EUR": 0.9335,
-      "CLP": 1015.07,
-      "UYU": 41.54
+      "BRL": 5.6857,
+      "EUR": 0.9374,
+      "CLP": 1017.35,
+      "UYU": 41.38
     }
   },
   "dolares": [
@@ -32,7 +32,7 @@
       "tag": "BNA Billetes · Minorista",
       "compra": 1605.0,
       "venta": 1655.0,
-      "fecha": "24/12/2026",
+      "fecha": "28/12/2026",
       "fuente": "BNA + DolarApi",
       "status": "ok",
       "statusText": "Verificado con BNA",
@@ -79,9 +79,9 @@
       "nombre": "Dólar Blue",
       "categoria": "mercado",
       "tag": "Mercado informal",
-      "compra": 1685.0,
-      "venta": 1705.0,
-      "fecha": "27/12/2026 · 21:15 ART",
+      "compra": 1700.0,
+      "venta": 1720.0,
+      "fecha": "28/12/2026 · 19:18 ART",
       "fuente": "DolarApi / Ámbito",
       "status": "ok",
       "statusText": "Verificado",
@@ -128,12 +128,12 @@
       "nombre": "Dólar Bolsa (MEP)",
       "categoria": "mercado",
       "tag": "Mercado bursátil",
-      "compra": 1664.79,
-      "venta": 1664.79,
-      "fecha": "25/12/2026 · 16:55 ART",
+      "compra": 1646.2,
+      "venta": 1652.0,
+      "fecha": "28/12/2026 · 19:18 ART",
       "fuente": "DolarApi / Ámbito",
-      "status": "warn",
-      "statusText": "Pico filtrado el 24/12",
+      "status": "ok",
+      "statusText": "Verificado",
       "nota": "Precio implícito por compra y venta de bonos locales.",
       "serie": [
         1661.3,
@@ -142,9 +142,9 @@
         1672.6,
         1673.7,
         1663.1,
-        1663.1,
-        1663.1,
-        1663.1,
+        1664.79,
+        1664.79,
+        1664.79,
         1664.79
       ],
       "serieRaw": [
@@ -154,9 +154,9 @@
         1672.6,
         1673.7,
         1663.1,
-        1928.8,
-        1928.8,
-        1928.8,
+        1664.79,
+        1664.79,
+        1664.79,
         1664.79
       ],
       "serieFechas": [
@@ -177,13 +177,13 @@
       "nombre": "Contado con Liqui (CCL)",
       "categoria": "mercado",
       "tag": "Dólar cable / exterior",
-      "compra": 1748.8,
-      "venta": 1751.3,
-      "fecha": "27/12/2026 · 21:15 ART",
+      "compra": 1742.4,
+      "venta": 1743.5,
+      "fecha": "28/12/2026 · 19:18 ART",
       "fuente": "DolarApi",
       "status": "ok",
       "statusText": "Verificado",
-      "nota": "Cotización bursátil utilizada para girar divisas al exterior. Ámbito último cierre: $ 1,758.49.",
+      "nota": "Cotización bursátil utilizada para girar divisas al exterior. Ámbito último cierre: $ 1,742.79.",
       "serie": [
         1748.2,
         1748.2,
@@ -226,9 +226,9 @@
       "nombre": "Dólar Mayorista",
       "categoria": "oficial",
       "tag": "Comercio exterior / BCRA",
-      "compra": 1620.0,
-      "venta": 1629.0,
-      "fecha": "23/12/2026 · 12:24 ART",
+      "compra": 1621.0,
+      "venta": 1630.0,
+      "fecha": "28/12/2026 · 15:17 ART",
       "fuente": "DolarApi / BCRA",
       "status": "ok",
       "statusText": "Ref, BCRA: $ 1.630,00",
@@ -277,7 +277,7 @@
       "tag": "Oficial + 30% recargo",
       "compra": 2086.5,
       "venta": 2151.5,
-      "fecha": "24/12/2026 · 15:55 ART",
+      "fecha": "28/12/2026 · 18:55 ART",
       "fuente": "Calculado sobre Oficial",
       "status": "ok",
       "statusText": "Fórmula Oficial × 1,30",
@@ -324,9 +324,9 @@
       "nombre": "Dólar Cripto",
       "categoria": "mercado",
       "tag": "Stablecoins (USDT/USDC)",
-      "compra": 1744.32,
-      "venta": 1749.86,
-      "fecha": "27/12/2026 · 21:15 ART",
+      "compra": 1745.48,
+      "venta": 1748.74,
+      "fecha": "28/12/2026 · 19:18 ART",
       "fuente": "DolarApi",
       "status": "ok",
       "statusText": "Verificado",
@@ -377,13 +377,12 @@
       "tag": "BNA Billetes · Minorista",
       "compra": 1705.0,
       "venta": 1815.0,
-      "fecha": "24/12/2026",
+      "fecha": "28/12/2026",
       "fuente": "bna.com.ar/Personas",
       "status": "ok",
       "statusText": "Pizarra oficial directa",
       "nota": "Ventanilla minorista Banco Nación. Difiere del valor de divisas.",
       "serie": [
-        1755.08,
         1750.2,
         1750.94,
         1725.76,
@@ -392,7 +391,8 @@
         1742.12,
         1742.45,
         1739.12,
-        1746.06
+        1746.06,
+        1738.88
       ]
     },
     {
@@ -402,13 +402,12 @@
       "tag": "BNA Billetes · Normalizado ÷ 100",
       "compra": 270.0,
       "venta": 300.0,
-      "fecha": "24/12/2026",
+      "fecha": "28/12/2026",
       "fuente": "bna.com.ar/Personas",
       "status": "ok",
       "statusText": "Factor ×100 corregido",
       "nota": "Publicado por BNA cada 100 unidades ('Real *') y normalizado automáticamente ÷ 100.",
       "serie": [
-        283.7,
         281.69,
         281.01,
         280.26,
@@ -417,7 +416,8 @@
         287.01,
         287.05,
         288.44,
-        288.6
+        288.6,
+        286.68
       ]
     },
     {
@@ -427,13 +427,12 @@
       "tag": "BNA Billetes · Minorista",
       "compra": 1605.0,
       "venta": 1655.0,
-      "fecha": "24/12/2026",
+      "fecha": "28/12/2026",
       "fuente": "bna.com.ar/Personas",
       "status": "ok",
       "statusText": "Pizarra oficial directa",
       "nota": "Referencia minorista billete del Banco Nación.",
       "serie": [
-        1629.0,
         1629.0,
         1625.0,
         1618.0,
@@ -442,6 +441,7 @@
         1628.0,
         1628.0,
         1629.0,
+        1630.0,
         1630.0
       ]
     }
@@ -452,15 +452,14 @@
       "codigo": "EUR",
       "nombre": "Euro",
       "tag": "Divisas · Transferencias / BCRA",
-      "compra": 1735.12,
-      "venta": 1748.83,
-      "fecha": "24/12/2026",
+      "compra": 1727.18,
+      "venta": 1740.84,
+      "fecha": "28/12/2026",
       "fuente": "BNA Divisas + DolarApi",
       "status": "ok",
-      "statusText": "BCRA ref,: $ 1746,06",
+      "statusText": "BCRA ref,: $ 1738,88",
       "nota": "Cotización divisa de BNA / DolarApi.",
       "serie": [
-        1755.08,
         1750.2,
         1750.94,
         1725.76,
@@ -469,7 +468,8 @@
         1742.12,
         1742.45,
         1739.12,
-        1746.06
+        1746.06,
+        1738.88
       ]
     },
     {
@@ -477,15 +477,14 @@
       "codigo": "BRL",
       "nombre": "Real Brasileño",
       "tag": "Divisas · Oficial / BCRA",
-      "compra": 287.8,
-      "venta": 287.95,
-      "fecha": "27/12/2026 · 15:00 ART",
+      "compra": 286.71,
+      "venta": 286.86,
+      "fecha": "28/12/2026 · 18:02 ART",
       "fuente": "DolarApi / BCRA",
       "status": "ok",
-      "statusText": "BCRA ref,: $ 288,60",
+      "statusText": "BCRA ref,: $ 286,68",
       "nota": "Cotización oficial de referencia en DolarApi.",
       "serie": [
-        283.7,
         281.69,
         281.01,
         280.26,
@@ -494,7 +493,8 @@
         287.01,
         287.05,
         288.44,
-        288.6
+        288.6,
+        286.68
       ]
     },
     {
@@ -502,9 +502,9 @@
       "codigo": "GBP",
       "nombre": "Libra Esterlina",
       "tag": "BNA Divisas",
-      "compra": 2076.01,
-      "venta": 2092.43,
-      "fecha": "24/12/2026",
+      "compra": 2067.26,
+      "venta": 2083.63,
+      "fecha": "28/12/2026",
       "fuente": "bna.com.ar/Personas",
       "status": "ok",
       "statusText": "Pizarra divisas directa",
@@ -516,9 +516,9 @@
       "codigo": "CLP",
       "nombre": "Peso Chileno",
       "tag": "Oficial regional",
-      "compra": 1.6058,
-      "venta": 1.6058,
-      "fecha": "27/12/2026 · 15:00 ART",
+      "compra": 1.6022,
+      "venta": 1.6022,
+      "fecha": "28/12/2026 · 18:02 ART",
       "fuente": "DolarApi",
       "status": "ok",
       "statusText": "Por 1 CLP",
@@ -530,9 +530,9 @@
       "codigo": "UYU",
       "nombre": "Peso Uruguayo",
       "tag": "Oficial regional",
-      "compra": 39.2394,
-      "venta": 39.2396,
-      "fecha": "27/12/2026 · 15:00 ART",
+      "compra": 39.3877,
+      "venta": 39.3879,
+      "fecha": "28/12/2026 · 18:00 ART",
       "fuente": "DolarApi",
       "status": "ok",
       "statusText": "Por 1 UYU",
@@ -546,13 +546,12 @@
       "tag": "BNA Divisas · BCRA",
       "compra": 1621.0,
       "venta": 1630.0,
-      "fecha": "24/12/2026",
+      "fecha": "28/12/2026",
       "fuente": "BNA Divisas + BCRA",
       "status": "ok",
       "statusText": "Match exacto con BCRA",
       "nota": "Cotización mayorista/divisa de Banco Nación cruzada contra el BCRA.",
       "serie": [
-        1629.0,
         1629.0,
         1625.0,
         1618.0,
@@ -561,6 +560,7 @@
         1628.0,
         1628.0,
         1629.0,
+        1630.0,
         1630.0
       ]
     }
@@ -572,7 +572,7 @@
       "mod": "Billetes",
       "compra": 1605.0,
       "venta": 1655.0,
-      "fecha": "24/12/2026"
+      "fecha": "28/12/2026"
     },
     {
       "moneda": "Dólar (USD)",
@@ -580,15 +580,15 @@
       "mod": "Oficial",
       "compra": 1605.0,
       "venta": 1655.0,
-      "fecha": "24/12/2026 · 15:55 ART"
+      "fecha": "28/12/2026 · 18:55 ART"
     },
     {
       "moneda": "Dólar (USD)",
       "fuente": "Ámbito (vía DolarApi)",
       "mod": "Oficial",
-      "compra": 1599.04,
-      "venta": 1656.6,
-      "fecha": "23/12/2026 · 13:15 ART"
+      "compra": 1599.05,
+      "venta": 1656.23,
+      "fecha": "28/12/2026 · 15:48 ART"
     },
     {
       "moneda": "Dólar (USD)",
@@ -596,7 +596,7 @@
       "mod": "Divisas",
       "compra": 1621.0,
       "venta": 1630.0,
-      "fecha": "24/12/2026"
+      "fecha": "28/12/2026"
     },
     {
       "moneda": "Dólar (USD)",
@@ -604,7 +604,7 @@
       "mod": "Referencia",
       "compra": null,
       "venta": 1630.0,
-      "fecha": "2026-12-24"
+      "fecha": "2026-12-28"
     },
     {
       "moneda": "Euro (EUR)",
@@ -612,31 +612,31 @@
       "mod": "Billetes",
       "compra": 1705.0,
       "venta": 1815.0,
-      "fecha": "24/12/2026"
+      "fecha": "28/12/2026"
     },
     {
       "moneda": "Euro (EUR)",
       "fuente": "BNA (bna.com.ar)",
       "mod": "Divisas",
-      "compra": 1735.12,
-      "venta": 1748.83,
-      "fecha": "24/12/2026"
+      "compra": 1727.18,
+      "venta": 1740.84,
+      "fecha": "28/12/2026"
     },
     {
       "moneda": "Euro (EUR)",
       "fuente": "DolarApi (/v1/cotizaciones)",
       "mod": "Divisas",
-      "compra": 1735.12,
-      "venta": 1748.83,
-      "fecha": "27/12/2026 · 15:00 ART"
+      "compra": 1727.18,
+      "venta": 1740.84,
+      "fecha": "28/12/2026 · 18:00 ART"
     },
     {
       "moneda": "Euro (EUR)",
       "fuente": "BCRA (API oficial)",
       "mod": "Referencia",
       "compra": null,
-      "venta": 1746.06,
-      "fecha": "2026-12-24"
+      "venta": 1738.88,
+      "fecha": "2026-12-28"
     },
     {
       "moneda": "Real (BRL)",
@@ -644,23 +644,23 @@
       "mod": "Billetes",
       "compra": 270.0,
       "venta": 300.0,
-      "fecha": "24/12/2026"
+      "fecha": "28/12/2026"
     },
     {
       "moneda": "Real (BRL)",
       "fuente": "DolarApi (/v1/cotizaciones)",
       "mod": "Divisas",
-      "compra": 287.8,
-      "venta": 287.95,
-      "fecha": "27/12/2026 · 15:00 ART"
+      "compra": 286.71,
+      "venta": 286.86,
+      "fecha": "28/12/2026 · 18:02 ART"
     },
     {
       "moneda": "Real (BRL)",
       "fuente": "BCRA (API oficial)",
       "mod": "Referencia",
       "compra": null,
-      "venta": 288.6,
-      "fecha": "2026-12-24"
+      "venta": 286.68,
+      "fecha": "2026-12-28"
     }
   ],
   "historyDolares": {
@@ -720,21 +720,9 @@
           1672.6,
           1673.7,
           1663.1,
-          1663.1,
-          1663.1,
-          1663.1,
-          1664.79
-        ],
-        "rawValues": [
-          1661.3,
-          1661.3,
-          1661.3,
-          1672.6,
-          1673.7,
-          1663.1,
-          1928.8,
-          1928.8,
-          1928.8,
+          1664.79,
+          1664.79,
+          1664.79,
           1664.79
         ]
       },
@@ -758,7 +746,6 @@
   },
   "historyBcra": {
     "labels": [
-      "11/12",
       "14/12",
       "15/12",
       "16/12",
@@ -767,15 +754,15 @@
       "21/12",
       "22/12",
       "23/12",
-      "24/12"
+      "24/12",
+      "28/12"
     ],
-    "note": "Fuente: API Oficial BCRA · 11/12 al 24/12",
+    "note": "Fuente: API Oficial BCRA · 14/12 al 28/12",
     "series": [
       {
         "name": "USD Oficial",
         "colorVar": "--chart-1",
         "values": [
-          1629.0,
           1629.0,
           1625.0,
           1618.0,
@@ -784,6 +771,7 @@
           1628.0,
           1628.0,
           1629.0,
+          1630.0,
           1630.0
         ]
       },
@@ -791,7 +779,6 @@
         "name": "EUR Oficial",
         "colorVar": "--chart-2",
         "values": [
-          1755.08,
           1750.2,
           1750.94,
           1725.76,
@@ -800,7 +787,8 @@
           1742.12,
           1742.45,
           1739.12,
-          1746.06
+          1746.06,
+          1738.88
         ]
       },
       {
@@ -808,7 +796,6 @@
         "hidden": true,
         "colorVar": "--chart-3",
         "values": [
-          283.7,
           281.69,
           281.01,
           280.26,
@@ -817,41 +804,14 @@
           287.01,
           287.05,
           288.44,
-          288.6
+          288.6,
+          286.68
         ]
       }
     ]
   },
-  "outliers": [
-    {
-      "fecha": "2026-12-24",
-      "valorReportado": 1928.8,
-      "valorPrevio": 1663.1,
-      "variacionPct": 15.98,
-      "casa": "bolsa"
-    },
-    {
-      "fecha": "2026-12-25",
-      "valorReportado": 1928.8,
-      "valorPrevio": 1663.1,
-      "variacionPct": 15.98,
-      "casa": "bolsa"
-    },
-    {
-      "fecha": "2026-12-26",
-      "valorReportado": 1928.8,
-      "valorPrevio": 1663.1,
-      "variacionPct": 15.98,
-      "casa": "bolsa"
-    }
-  ],
-  "mepOutlier": {
-    "fecha": "2026-12-24",
-    "valorReportado": 1928.8,
-    "valorPrevio": 1663.1,
-    "variacionPct": 15.98,
-    "casa": "bolsa"
-  },
+  "outliers": [],
+  "mepOutlier": null,
   "checks": [
     {
       "status": "ok",
@@ -877,11 +837,6 @@
       "status": "ok",
       "title": "Fórmula Dólar Tarjeta",
       "detail": "Oficial venta ($ 1655.00) × 1,30 = $ 2151.50 (informado: $ 2151.50)."
-    },
-    {
-      "status": "warn",
-      "title": "Outlier histórico filtrado (3 registro/s)",
-      "detail": "En 'bolsa' el 2026-12-24 se informó $ 1928.80 (+15.98% vs $ 1663.10). La regla ±15% lo filtra."
     }
   ]
 }
