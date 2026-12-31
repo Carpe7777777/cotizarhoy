@@ -17,7 +17,9 @@ También puede ejecutarse manualmente desde la pestaña **Actions → Actualizar
 1. **BCRA** — API pública de Estadísticas Cambiarias v1.0 (`api.bcra.gob.ar`)
 2. **Banco Nación** — Pizarra Billetes y Divisas (`bna.com.ar/Personas`)
 3. **DolarApi** — Dólares, monedas y referencia Ámbito (`dolarapi.com`)
-4. **ArgentinaDatos** — Series históricas (`api.argentinadatos.com`)
+4. **ArgentinaDatos** — Series históricas, Riesgo País, inflación y plazos fijos (`api.argentinadatos.com`)
+5. **CriptoYa** — Crypto estables `USDT`, `USDC` y `DAI` netas en ARS (`criptoya.com`)
+6. **Data912** — Bonos soberanos y acciones líderes BYMA (`data912.com`)
 
 ## Controles de calidad incluidos
 

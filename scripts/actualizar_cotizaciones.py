@@ -5,14 +5,9 @@ Fuentes consultadas (sin claves ni dependencias externas):
 - BCRA Estadísticas Cambiarias v1.0 (https://api.bcra.gob.ar)
 - Banco de la Nación Argentina (https://www.bna.com.ar/Personas) — Billetes y Divisas
 - DolarApi (https://dolarapi.com/v1/...) — dólares, monedas y Ámbito
-- ArgentinaDatos (https://api.argentinadatos.com/v1/cotizaciones/dolares) — histórico
-
-Reglas de control de calidad:
-- Descarta valores nulos, no numéricos o <= 0.
-- Valida compra <= venta.
-- Normaliza monedas publicadas cada 100 unidades en BNA ("Real *", etc.) dividiendo por 100.
-- Bloquea variaciones diarias > 15% respecto al último dato válido guardado y registra alerta.
-- Cruza USD venta de BNA Divisas contra la referencia oficial del BCRA.
+- ArgentinaDatos (https://api.argentinadatos.com) — histórico dólares, riesgo país, inflación, plazo fijo
+- CriptoYa (https://criptoya.com/api/...) — stablecoins (USDT, USDC, DAI) en ARS
+- Data912 (https://data912.com/live/...) — bonos soberanos y acciones líderes BYMA
 """
 
 from __future__ import annotations
@@ -20,6 +15,7 @@ from __future__ import annotations
 import json
 import os
 import re
+import socket
 import sys
 import urllib.error
 import urllib.request
@@ -27,32 +23,85 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from typing import Any
 
+socket.setdefaulttimeout(15)
+
 ROOT = Path(__file__).resolve().parent.parent
 DATA_PATH = ROOT / "data" / "cotizaciones.json"
 
 ART_TZ = timezone(timedelta(hours=-3))
-HEADERS = {"User-Agent": "CotizarHoy-Updater/1.0 (+https://github.com)"}
+HEADERS = {"User-Agent": "CotizarHoy-Updater/1.0 (+https://github.com/Carpe7777777/cotizarhoy)"}
 MAX_JUMP_PCT = 15.0
 TARJETA_MULTIPLIER = 1.30  # Percepción RG 5617 (30%)
 
+EXCHANGE_NAMES = {
+    "fiwind": "Fiwind",
+    "lemoncash": "Lemon Cash",
+    "belo": "Belo",
+    "letsbit": "Let'sBit",
+    "ripio": "Ripio",
+    "ripioexchange": "Ripio Trade",
+    "satoshitango": "SatoshiTango",
+    "decrypto": "Decrypto",
+    "binance": "Binance",
+    "binancep2p": "Binance P2P",
+    "bitsoalpha": "Bitso Alpha",
+    "tiendacrypto": "TiendaCrypto",
+    "cocoscrypto": "Cocos Crypto",
+    "cryptomkt": "CryptoMKT",
+    "cryptomktpro": "CryptoMKT Pro",
+    "bybitp2p": "Bybit P2P",
+    "okexp2p": "OKX P2P",
+    "nexo": "Nexo",
+}
 
-def http_get(url: str, timeout: int = 15) -> str:
+BOND_PAIRS = [
+    ("AL30", "AL30D", "Bonar 2030", "Argentina"),
+    ("GD30", "GD30D", "Global 2030", "Nueva York"),
+    ("AL35", "AL35D", "Bonar 2035", "Argentina"),
+    ("GD35", "GD35D", "Global 2035", "Nueva York"),
+    ("AE38", "AE38D", "Bonar 2038", "Argentina"),
+    ("GD38", "GD38D", "Global 2038", "Nueva York"),
+    ("AL41", "AL41D", "Bonar 2041", "Argentina"),
+    ("GD41", "GD41D", "Global 2041", "Nueva York"),
+]
+
+STOCK_META = {
+    "YPFD": ("YPF", "Energía"),
+    "GGAL": ("Grupo Financiero Galicia", "Bancos"),
+    "PAMP": ("Pampa Energía", "Energía"),
+    "BMA": ("Banco Macro", "Bancos"),
+    "BBAR": ("BBVA Argentina", "Bancos"),
+    "SUPV": ("Grupo Supervielle", "Bancos"),
+    "CEPU": ("Central Puerto", "Energía"),
+    "TGSU2": ("TGS", "Energía"),
+    "TGNO4": ("TGN", "Energía"),
+    "EDN": ("Edenor", "Servicios"),
+    "TRAN": ("Transener", "Servicios"),
+    "TXAR": ("Ternium Argentina", "Industria"),
+    "ALUA": ("Aluar", "Industria"),
+    "LOMA": ("Loma Negra", "Construcción"),
+    "CRES": ("Cresud", "Agro / Real Estate"),
+    "BYMA": ("BYMA", "Finanzas"),
+    "VALO": ("Grupo Valores", "Finanzas"),
+    "COME": ("Soc. Comercial del Plata", "Holding"),
+}
+
+
+def http_get(url: str, timeout: int = 12) -> str:
     req = urllib.request.Request(url, headers=HEADERS)
     with urllib.request.urlopen(req, timeout=timeout) as resp:
         return resp.read().decode("utf-8", errors="replace")
 
 
-def fetch_json(url: str) -> Any:
-    return json.loads(http_get(url))
+def fetch_json(url: str, timeout: int = 12) -> Any:
+    return json.loads(http_get(url, timeout=timeout))
 
 
 def parse_ar_number(raw: str) -> float | None:
-    """Convierte '1.605,00', '1605,00' o '1621.0000' a float."""
     s = raw.strip()
     if not s:
         return None
     if "," in s and "." in s:
-        # Formato 1.605,00
         s = s.replace(".", "").replace(",", ".")
     elif "," in s:
         s = s.replace(",", ".")
@@ -64,7 +113,6 @@ def parse_ar_number(raw: str) -> float | None:
 
 
 def parse_bna_table(html: str, section_id: str) -> dict[str, Any]:
-    """Extrae fecha y filas de la tabla id='billetes' o id='divisas' de bna.com.ar/Personas."""
     m = re.search(rf'id="{section_id}".*?</table>', html, re.S)
     if not m:
         raise ValueError(f"No se encontró la tabla '{section_id}' en BNA")
@@ -119,7 +167,6 @@ def validate_pair(compra: Any, venta: Any) -> bool:
 
 
 def filter_outlier_series(raw_points: list[tuple[str, float]]) -> tuple[list[float], list[dict[str, Any]]]:
-    """Filtra saltos > MAX_JUMP_PCT respecto al último valor válido."""
     clean: list[float] = []
     outliers: list[dict[str, Any]] = []
     last_valid: float | None = None
@@ -142,6 +189,11 @@ def filter_outlier_series(raw_points: list[tuple[str, float]]) -> tuple[list[flo
     return clean, outliers
 
 
+def fmt_ar(val: float, dec: int = 2) -> str:
+    s = f"{val:,.{dec}f}"
+    return s.replace(",", "X").replace(".", ",").replace("X", ".")
+
+
 def load_previous() -> dict[str, Any]:
     if DATA_PATH.exists():
         try:
@@ -151,13 +203,51 @@ def load_previous() -> dict[str, Any]:
     return {}
 
 
+def fetch_stablecoins() -> tuple[dict[str, list[dict[str, Any]]], bool]:
+    out: dict[str, list[dict[str, Any]]] = {}
+    any_ok = False
+    for coin in ("USDT", "USDC", "DAI"):
+        try:
+            raw = fetch_json(f"https://criptoya.com/api/{coin.lower()}/ars/100")
+            rows: list[dict[str, Any]] = []
+            for key, label in EXCHANGE_NAMES.items():
+                info = raw.get(key)
+                if not isinstance(info, dict):
+                    continue
+                bid = info.get("totalBid") or info.get("bid")
+                ask = info.get("totalAsk") or info.get("ask")
+                if not validate_pair(bid, ask):
+                    continue
+                b = float(bid)
+                a = float(ask)
+                # Filtrar spreads extremos irreales (>12%)
+                if b < 500 or ((a - b) / b) > 0.12:
+                    continue
+                spread_pct = ((a - b) / b) * 100.0
+                rows.append({
+                    "exchange": key,
+                    "nombre": label,
+                    "compra": round(b, 2),
+                    "venta": round(a, 2),
+                    "spreadPct": round(spread_pct, 2),
+                })
+            rows.sort(key=lambda r: r["venta"])
+            if rows:
+                out[coin] = rows
+                any_ok = True
+        except Exception:
+            continue
+    return out, any_ok
+
+
 def main() -> int:
     now_art = datetime.now(ART_TZ)
     prev = load_previous()
+    prev_inv = prev.get("inversores", {})
     checks: list[dict[str, str]] = []
     sources_status: dict[str, str] = {}
 
-    # 1. Fetch DolarApi dolares
+    # 1. DolarApi dolares
     dolarapi_dolares: list[dict[str, Any]] = []
     try:
         dolarapi_dolares = fetch_json("https://dolarapi.com/v1/dolares")
@@ -165,7 +255,7 @@ def main() -> int:
     except Exception as exc:
         sources_status["dolarapi_dolares"] = f"error: {exc}"
 
-    # 2. Fetch DolarApi cotizaciones (EUR, BRL, CLP, UYU)
+    # 2. DolarApi cotizaciones (EUR, BRL, CLP, UYU)
     dolarapi_monedas: dict[str, dict[str, Any]] = {}
     try:
         for row in fetch_json("https://dolarapi.com/v1/cotizaciones"):
@@ -175,7 +265,7 @@ def main() -> int:
     except Exception as exc:
         sources_status["dolarapi_cotizaciones"] = f"error: {exc}"
 
-    # 3. Fetch DolarApi Ámbito (para cruce adicional)
+    # 3. DolarApi Ámbito
     ambito_map: dict[str, dict[str, Any]] = {}
     try:
         for row in fetch_json("https://dolarapi.com/v1/ambito/dolares"):
@@ -185,7 +275,7 @@ def main() -> int:
     except Exception as exc:
         sources_status["ambito"] = f"error: {exc}"
 
-    # 4. Fetch BCRA official API
+    # 4. BCRA official API
     bcra_fecha: str | None = None
     bcra_items: dict[str, dict[str, Any]] = {}
     try:
@@ -203,7 +293,7 @@ def main() -> int:
     except Exception as exc:
         sources_status["bcra"] = f"error: {exc}"
 
-    # 5. Fetch BNA HTML (billetes & divisas)
+    # 5. BNA HTML (billetes & divisas)
     bna_billetes: dict[str, Any] = {"fecha": None, "items": {}}
     bna_divisas: dict[str, Any] = {"fecha": None, "items": {}}
     try:
@@ -214,8 +304,8 @@ def main() -> int:
     except Exception as exc:
         sources_status["bna"] = f"error: {exc}"
 
-    # 6. Fetch ArgentinaDatos history (last 30 days, show last 10 days)
-    cutoff = (now_art - timedelta(days=35)).strftime("%Y-%m-%d")
+    # 6. ArgentinaDatos history (últimos 90 días)
+    cutoff_90 = (now_art - timedelta(days=95)).strftime("%Y-%m-%d")
     hist_by_casa: dict[str, list[tuple[str, float]]] = {}
     try:
         all_hist = fetch_json("https://api.argentinadatos.com/v1/cotizaciones/dolares")
@@ -223,27 +313,21 @@ def main() -> int:
             fecha = row.get("fecha", "")
             casa = row.get("casa", "")
             venta = row.get("venta")
-            if fecha >= cutoff and casa in (
-                "oficial",
-                "blue",
-                "bolsa",
-                "contadoconliqui",
-                "mayorista",
-                "cripto",
-                "tarjeta",
+            if fecha >= cutoff_90 and casa in (
+                "oficial", "blue", "bolsa", "contadoconliqui", "mayorista", "cripto", "tarjeta"
             ):
                 if isinstance(venta, (int, float)) and venta > 0:
                     hist_by_casa.setdefault(casa, []).append((fecha, float(venta)))
         for casa in hist_by_casa:
             hist_by_casa[casa].sort(key=lambda x: x[0])
-            hist_by_casa[casa] = hist_by_casa[casa][-10:]
+            hist_by_casa[casa] = hist_by_casa[casa][-90:]
         sources_status["argentinadatos"] = "ok"
     except Exception as exc:
         sources_status["argentinadatos"] = f"error: {exc}"
 
-    # 7. Fetch BCRA history (last 10 business days)
+    # 7. BCRA history (últimos 90 días)
     bcra_hist: dict[str, list[tuple[str, float]]] = {"USD": [], "EUR": [], "BRL": []}
-    fecha_desde = (now_art - timedelta(days=30)).strftime("%Y-%m-%d")
+    fecha_desde = (now_art - timedelta(days=130)).strftime("%Y-%m-%d")
     fecha_hasta = now_art.strftime("%Y-%m-%d")
     for mon in ("USD", "EUR", "BRL"):
         try:
@@ -258,9 +342,130 @@ def main() -> int:
                 if r.get("detalle") and float(r["detalle"][0].get("tipoCotizacion") or 0) > 0
             ]
             pts.sort(key=lambda x: x[0])
-            bcra_hist[mon] = pts[-10:]
+            bcra_hist[mon] = pts[-90:]
         except Exception:
             pass
+
+    # 8. CriptoYa stablecoins
+    stablecoins, criptoya_ok = fetch_stablecoins()
+    if criptoya_ok:
+        sources_status["criptoya"] = "ok"
+    else:
+        stablecoins = prev_inv.get("stablecoins", {})
+        sources_status["criptoya"] = "fallback (error al consultar)"
+
+    # 9. Data912 bonos & acciones
+    bonos_out: list[dict[str, Any]] = []
+    acciones_out: list[dict[str, Any]] = []
+    data912_ok = False
+    try:
+        bonds_raw = fetch_json("https://data912.com/live/arg_bonds")
+        bmap = {x["symbol"]: x for x in bonds_raw if x.get("symbol")}
+        for sym_ars, sym_usd, nombre, ley in BOND_PAIRS:
+            ba = bmap.get(sym_ars)
+            bd = bmap.get(sym_usd)
+            if not ba or not bd:
+                continue
+            p_ars = float(ba.get("c") or 0)
+            p_usd = float(bd.get("c") or 0)
+            if p_ars <= 0 or p_usd <= 0:
+                continue
+            bonos_out.append({
+                "tickerArs": sym_ars,
+                "tickerUsd": sym_usd,
+                "nombre": nombre,
+                "ley": ley,
+                "precioArs": round(p_ars, 2),
+                "precioUsd": round(p_usd, 2),
+                "mepImplicito": round(p_ars / p_usd, 2),
+                "varArsPct": round(float(ba.get("pct_change") or 0), 2),
+                "varUsdPct": round(float(bd.get("pct_change") or 0), 2),
+                "operaciones": int((ba.get("q_op") or 0) + (bd.get("q_op") or 0)),
+            })
+        data912_ok = len(bonos_out) > 0
+    except Exception:
+        bonos_out = prev_inv.get("bonos", [])
+
+    try:
+        stocks_raw = fetch_json("https://data912.com/live/arg_stocks")
+        smap = {x["symbol"]: x for x in stocks_raw if x.get("symbol")}
+        for sym, (nombre, sector) in STOCK_META.items():
+            s = smap.get(sym)
+            if not s:
+                continue
+            price = float(s.get("c") or 0)
+            if price <= 0:
+                continue
+            acciones_out.append({
+                "symbol": sym,
+                "nombre": nombre,
+                "sector": sector,
+                "precioArs": round(price, 2),
+                "varPct": round(float(s.get("pct_change") or 0), 2),
+                "operaciones": int(s.get("q_op") or 0),
+            })
+        acciones_out.sort(key=lambda x: x["operaciones"], reverse=True)
+        if acciones_out:
+            data912_ok = True
+    except Exception:
+        acciones_out = prev_inv.get("acciones", [])
+
+    sources_status["data912"] = "ok" if data912_ok else "fallback (error al consultar)"
+
+    # 10. Indicadores macro (Riesgo País, Inflación, Plazo Fijo)
+    riesgo_pais_hist: list[tuple[str, float]] = []
+    riesgo_pais_actual: dict[str, Any] = prev_inv.get("riesgoPais", {})
+    inflacion_reciente: list[dict[str, Any]] = prev_inv.get("inflacion", [])
+    plazo_fijo_top: list[dict[str, Any]] = prev_inv.get("plazoFijo", [])
+
+    try:
+        rp_raw = fetch_json("https://api.argentinadatos.com/v1/finanzas/indices/riesgo-pais")
+        rp_raw = [r for r in rp_raw if r.get("fecha") and isinstance(r.get("valor"), (int, float)) and r["valor"] > 0]
+        rp_raw.sort(key=lambda r: r["fecha"])
+        if rp_raw:
+            last_rp = rp_raw[-1]
+            prev_rp = rp_raw[-2] if len(rp_raw) >= 2 else last_rp
+            riesgo_pais_actual = {
+                "valor": round(float(last_rp["valor"]), 0),
+                "valorPrevio": round(float(prev_rp["valor"]), 0),
+                "diff": round(float(last_rp["valor"]) - float(prev_rp["valor"]), 0),
+                "fecha": last_rp["fecha"],
+            }
+            riesgo_pais_hist = [(r["fecha"], float(r["valor"])) for r in rp_raw[-90:]]
+    except Exception:
+        pass
+
+    try:
+        inf_raw = fetch_json("https://api.argentinadatos.com/v1/finanzas/indices/inflacion")
+        inf_raw = [r for r in inf_raw if r.get("fecha") and isinstance(r.get("valor"), (int, float))]
+        inf_raw.sort(key=lambda r: r["fecha"])
+        inflacion_reciente = [
+            {"fecha": r["fecha"], "valor": round(float(r["valor"]), 2)}
+            for r in inf_raw[-6:]
+        ]
+    except Exception:
+        pass
+
+    try:
+        pf_raw = fetch_json("https://api.argentinadatos.com/v1/finanzas/tasas/plazoFijo")
+        pf_items: list[dict[str, Any]] = []
+        seen_names: set[str] = set()
+        for row in pf_raw:
+            ent = (row.get("entidad") or "").strip()
+            tna = row.get("tnaClientes")
+            if not ent or ent.lower() in seen_names or not isinstance(tna, (int, float)) or tna <= 0:
+                continue
+            seen_names.add(ent.lower())
+            tna_pct = tna * 100.0 if tna < 2 else tna
+            pf_items.append({
+                "entidad": ent.title() if ent.isupper() and len(ent) > 5 else ent,
+                "tnaPct": round(tna_pct, 2),
+                "mensualPct": round(tna_pct / 12.0, 2),
+            })
+        pf_items.sort(key=lambda x: x["tnaPct"], reverse=True)
+        plazo_fijo_top = pf_items[:8]
+    except Exception:
+        pass
 
     # --- Source availability check ---
     ok_sources = sum(1 for v in sources_status.values() if v == "ok")
@@ -269,7 +474,7 @@ def main() -> int:
         "status": "ok" if ok_sources == total_sources else "warn",
         "title": f"Disponibilidad de fuentes ({ok_sources}/{total_sources})",
         "detail": ", ".join(
-            f"{k.upper()}: {'OK' if v == 'ok' else 'ERROR'}"
+            f"{k.upper()}: {'OK' if v == 'ok' else 'ALERTA'}"
             for k, v in sources_status.items()
         ),
     })
@@ -306,7 +511,6 @@ def main() -> int:
         raw = dolarapi_map.get(cid)
         prev_item = prev_dolares_map.get(cid)
 
-        # Prefer BNA billetes directly for oficial if available
         bna_usd = bna_billetes["items"].get("dolar u.s.a")
         compra = None
         venta = None
@@ -329,7 +533,6 @@ def main() -> int:
         if compra is None or venta is None:
             continue
 
-        # Sanity jump check vs previous saved value
         status = "ok"
         status_text = "Verificado"
         if prev_item and prev_item.get("venta", 0) > 0:
@@ -341,7 +544,6 @@ def main() -> int:
                 venta = prev_item["venta"]
                 fecha_label = f"{prev_item['fecha']} (retenido)"
 
-        # Clean series from ArgentinaDatos
         raw_pts = hist_by_casa.get(cid, [])
         clean_vals, outliers = filter_outlier_series(raw_pts)
         if outliers:
@@ -356,14 +558,15 @@ def main() -> int:
         if cid == "oficial" and status == "ok" and bna_usd:
             status_text = "Verificado con BNA"
         elif cid == "mayorista" and "USD" in bcra_items:
-            status_text = f"Ref. BCRA: $ {bcra_items['USD']['tipoCotizacion']:,.2f}".replace(",", "X").replace(".", ",").replace("X", ".")
+            status_text = f"Ref. BCRA: $ {fmt_ar(bcra_items['USD']['tipoCotizacion'])}"
         elif cid == "tarjeta":
             status_text = "Fórmula Oficial × 1,30"
         elif cid == "contadoconliqui" and cid in ambito_map:
             amb_v = ambito_map[cid].get("venta")
             if amb_v:
-                nota += f" Ámbito último cierre: $ {amb_v:,.2f}."
+                nota += f" Ámbito último cierre: $ {fmt_ar(float(amb_v))}."
 
+        spark_pts = clean_vals[-12:] if clean_vals else [venta]
         dolares_out.append({
             "id": cid,
             "nombre": nombre,
@@ -376,9 +579,7 @@ def main() -> int:
             "status": status,
             "statusText": status_text,
             "nota": nota,
-            "serie": clean_vals if clean_vals else [venta],
-            "serieRaw": [round(v, 2) for _, v in raw_pts] if raw_pts else [venta],
-            "serieFechas": [f"{d[-2:]}/{d[5:7]}" for d, _ in raw_pts] if raw_pts else [now_art.strftime("%d/%m")],
+            "serie": spark_pts,
         })
 
     checks.append({
@@ -389,7 +590,7 @@ def main() -> int:
         else f"Se detectaron {invalid_pairs} respuestas inválidas; se conservó el último valor confiable.",
     })
 
-    # --- Build monedas (Billetes y Divisas) ---
+    # --- Monedas (Billetes y Divisas) ---
     bna_b_items = bna_billetes["items"]
     bna_d_items = bna_divisas["items"]
     bna_b_fecha = bna_billetes["fecha"] or now_art.strftime("%d/%m/%Y")
@@ -401,9 +602,9 @@ def main() -> int:
 
     monedas_billetes: list[dict[str, Any]] = []
     for key, code, nombre, serie, extra in [
-        ("euro", "EUR", "Euro", bcra_eur_serie, "Ventanilla minorista Banco Nación. Difiere del valor de divisas."),
-        ("real", "BRL", "Real Brasileño", bcra_brl_serie, "Publicado por BNA cada 100 unidades ('Real *') y normalizado automáticamente ÷ 100."),
-        ("dolar u.s.a", "USD", "Dólar Estadounidense", bcra_usd_serie, "Referencia minorista billete del Banco Nación."),
+        ("euro", "EUR", "Euro", bcra_eur_serie[-12:], "Ventanilla minorista Banco Nación. Difiere del valor de divisas."),
+        ("real", "BRL", "Real Brasileño", bcra_brl_serie[-12:], "Publicado por BNA cada 100 unidades ('Real *') y normalizado automáticamente ÷ 100."),
+        ("dolar u.s.a", "USD", "Dólar Estadounidense", bcra_usd_serie[-12:], "Referencia minorista billete del Banco Nación."),
     ]:
         row = bna_b_items.get(key)
         if row:
@@ -427,10 +628,9 @@ def main() -> int:
         checks.append({
             "status": "ok",
             "title": "Normalización de Real en BNA",
-            "detail": f"Detectado 'Real *' cada 100 unidades → normalizado a $ {r['compra']:.2f} / $ {r['venta']:.2f}.",
+            "detail": f"Detectado 'Real *' cada 100 unidades → normalizado a $ {fmt_ar(r['compra'])} / $ {fmt_ar(r['venta'])}.",
         })
 
-    # Divisas
     monedas_divisas: list[dict[str, Any]] = []
     eur_d = bna_d_items.get("euro") or dolarapi_monedas.get("EUR")
     if eur_d:
@@ -444,9 +644,9 @@ def main() -> int:
             "fecha": bna_d_fecha,
             "fuente": "BNA Divisas + DolarApi",
             "status": "ok",
-            "statusText": f"BCRA ref.: $ {bcra_items.get('EUR', {}).get('tipoCotizacion', 0):.2f}".replace(".", ","),
+            "statusText": f"BCRA ref.: $ {fmt_ar(bcra_items.get('EUR', {}).get('tipoCotizacion', 0))}",
             "nota": "Cotización divisa de BNA / DolarApi.",
-            "serie": bcra_eur_serie or None,
+            "serie": bcra_eur_serie[-12:] or None,
         })
 
     brl_d = dolarapi_monedas.get("BRL")
@@ -461,9 +661,9 @@ def main() -> int:
             "fecha": iso_to_art_label(brl_d.get("fechaActualizacion")),
             "fuente": "DolarApi / BCRA",
             "status": "ok",
-            "statusText": f"BCRA ref.: $ {bcra_items.get('BRL', {}).get('tipoCotizacion', 0):.2f}".replace(".", ","),
+            "statusText": f"BCRA ref.: $ {fmt_ar(bcra_items.get('BRL', {}).get('tipoCotizacion', 0))}",
             "nota": "Cotización oficial de referencia en DolarApi.",
-            "serie": bcra_brl_serie or None,
+            "serie": bcra_brl_serie[-12:] or None,
         })
 
     gbp_d = bna_d_items.get("libra esterlina")
@@ -507,11 +707,11 @@ def main() -> int:
         diff_msg = "Verificado"
         if bcra_usd:
             diff = abs(usd_d["venta"] - bcra_usd)
-            diff_msg = "Match exacto con BCRA" if diff < 0.05 else f"Dif. vs BCRA: $ {diff:.2f}"
+            diff_msg = "Match exacto con BCRA" if diff < 0.05 else f"Dif. vs BCRA: $ {fmt_ar(diff)}"
             checks.append({
                 "status": "ok" if diff < 5 else "warn",
                 "title": "Cruce BNA Divisas vs. BCRA",
-                "detail": f"BNA Divisas venta: $ {usd_d['venta']:.2f} vs BCRA oficial: $ {bcra_usd:.2f}.",
+                "detail": f"BNA Divisas venta: $ {fmt_ar(usd_d['venta'])} vs BCRA oficial: $ {fmt_ar(bcra_usd)}.",
             })
         monedas_divisas.append({
             "id": "usd-divisa",
@@ -525,10 +725,10 @@ def main() -> int:
             "status": "ok",
             "statusText": diff_msg,
             "nota": "Cotización mayorista/divisa de Banco Nación cruzada contra el BCRA.",
-            "serie": bcra_usd_serie or None,
+            "serie": bcra_usd_serie[-12:] or None,
         })
 
-    # --- Comparativa table ---
+    # --- Comparativa ---
     comparativa: list[dict[str, Any]] = []
     def add_comp(moneda: str, fuente: str, mod: str, compra: float | None, venta: float | None, fecha: str | None) -> None:
         if venta is not None:
@@ -577,7 +777,6 @@ def main() -> int:
     if "BRL" in bcra_items:
         add_comp("Real (BRL)", "BCRA (API oficial)", "Referencia", None, bcra_items["BRL"]["tipoCotizacion"], bcra_fecha)
 
-    # Check Tarjeta formula
     of_item = next((d for d in dolares_out if d["id"] == "oficial"), None)
     tj_item = next((d for d in dolares_out if d["id"] == "tarjeta"), None)
     if of_item and tj_item:
@@ -586,7 +785,7 @@ def main() -> int:
         checks.append({
             "status": "ok" if diff < 1.0 else "warn",
             "title": "Fórmula Dólar Tarjeta",
-            "detail": f"Oficial venta ($ {of_item['venta']:.2f}) × 1,30 = $ {expected:.2f} (informado: $ {tj_item['venta']:.2f}).",
+            "detail": f"Oficial venta ($ {fmt_ar(of_item['venta'])}) × 1,30 = $ {fmt_ar(expected)} (informado: $ {fmt_ar(tj_item['venta'])}).",
         })
 
     if all_outliers:
@@ -595,15 +794,31 @@ def main() -> int:
             "status": "warn",
             "title": f"Outlier histórico filtrado ({len(all_outliers)} registro/s)",
             "detail": (
-                f"En '{first['casa']}' el {first['fecha']} se informó $ {first['valorReportado']:.2f} "
-                f"({first['variacionPct']:+.2f}% vs $ {first['valorPrevio']:.2f}). La regla ±{MAX_JUMP_PCT:.0f}% lo filtra."
+                f"En '{first['casa']}' el {first['fecha']} se informó $ {fmt_ar(first['valorReportado'])} "
+                f"({first['variacionPct']:+.2f}% vs $ {fmt_ar(first['valorPrevio'])}). La regla ±{MAX_JUMP_PCT:.0f}% lo filtra."
             ),
         })
 
-    # History payloads
-    ref_labels = [f"{d[-2:]}/{d[5:7]}" for d, _ in hist_by_casa.get("oficial", [])]
+    if criptoya_ok:
+        checks.append({
+            "status": "ok",
+            "title": "Crypto estables (CriptoYa)",
+            "detail": f"USDT ({len(stablecoins.get('USDT', []))} exchanges), USDC ({len(stablecoins.get('USDC', []))}), DAI ({len(stablecoins.get('DAI', []))}) validados con bid ≤ ask.",
+        })
+    if data912_ok:
+        checks.append({
+            "status": "ok",
+            "title": "Bonos y acciones (Data912)",
+            "detail": f"{len(bonos_out)} pares de bonos soberanos y {len(acciones_out)} acciones líderes BYMA actualizados.",
+        })
+
+    # --- History payloads (hasta 90 registros alineados por fecha) ---
+    ref_dates = [d for d, _ in hist_by_casa.get("oficial", [])]
+    ref_labels = [f"{d[-2:]}/{d[5:7]}" for d in ref_dates]
     history_dolares = {
         "labels": ref_labels,
+        "dates": ref_dates,
+        "unit": "ARS",
         "note": f"Fuente: ArgentinaDatos · {ref_labels[0]} al {ref_labels[-1]}" if ref_labels else "Sin histórico",
         "series": [],
     }
@@ -613,25 +828,70 @@ def main() -> int:
         ("bolsa", "MEP (Bolsa)", "--chart-3"),
         ("contadoconliqui", "CCL", "--chart-4"),
     ]:
-        raw_pts = hist_by_casa.get(cid, [])
-        clean_vals, outs = filter_outlier_series(raw_pts)
+        raw_map = dict(hist_by_casa.get(cid, []))
+        aligned_raw = [(d, raw_map.get(d, 0.0)) for d in ref_dates]
+        # Rellenar faltantes con el último válido
+        last_v = 0.0
+        filled_pts: list[tuple[str, float]] = []
+        for d, v in aligned_raw:
+            if v > 0:
+                last_v = v
+                filled_pts.append((d, v))
+            elif last_v > 0:
+                filled_pts.append((d, last_v))
+            else:
+                filled_pts.append((d, 0.0))
+        clean_vals, outs = filter_outlier_series([(d, v) for d, v in filled_pts if v > 0])
+        if len(clean_vals) != len(ref_dates):
+            clean_vals = [round(v, 2) for _, v in filled_pts]
         entry: dict[str, Any] = {"name": label, "colorVar": cvar, "values": clean_vals}
         if outs:
-            entry["rawValues"] = [round(v, 2) for _, v in raw_pts]
+            entry["rawValues"] = [round(v, 2) for _, v in filled_pts]
         history_dolares["series"].append(entry)
 
-    bcra_labels = [f"{d[-2:]}/{d[5:7]}" for d, _ in bcra_hist["USD"]]
+    bcra_dates = [d for d, _ in bcra_hist["USD"]]
+    bcra_labels = [f"{d[-2:]}/{d[5:7]}" for d in bcra_dates]
     history_bcra = {
         "labels": bcra_labels,
+        "dates": bcra_dates,
+        "unit": "ARS",
         "note": f"Fuente: API Oficial BCRA · {bcra_labels[0]} al {bcra_labels[-1]}" if bcra_labels else "Sin histórico BCRA",
         "series": [
             {"name": "USD Oficial", "colorVar": "--chart-1", "values": bcra_usd_serie},
             {"name": "EUR Oficial", "colorVar": "--chart-2", "values": bcra_eur_serie},
-            {"name": "BRL Oficial", "hidden": True, "colorVar": "--chart-3", "values": bcra_brl_serie},
         ],
     }
 
-    # Paridades para conversor y Cómo pagar
+    rp_dates = [d for d, _ in riesgo_pais_hist]
+    rp_labels = [f"{d[-2:]}/{d[5:7]}" for d in rp_dates]
+    history_riesgo = {
+        "labels": rp_labels,
+        "dates": rp_dates,
+        "unit": "PTS",
+        "note": f"Fuente: ArgentinaDatos (EMBI+ JP Morgan) · {rp_labels[0]} al {rp_labels[-1]}" if rp_labels else "Sin histórico Riesgo País",
+        "series": [
+            {"name": "Riesgo País (pts)", "colorVar": "--chart-3", "values": [round(v, 0) for _, v in riesgo_pais_hist]},
+        ],
+    }
+
+    # --- Análisis automático de bonos ---
+    analisis_bonos: dict[str, Any] = {}
+    al30 = next((b for b in bonos_out if b["tickerArs"] == "AL30"), None)
+    gd30 = next((b for b in bonos_out if b["tickerArs"] == "GD30"), None)
+    if al30 and gd30 and al30["precioUsd"] > 0:
+        spread_ny = ((gd30["precioUsd"] / al30["precioUsd"]) - 1.0) * 100.0
+        avg_mep = round((al30["mepImplicito"] + gd30["mepImplicito"]) / 2.0, 2)
+        most_liquid = max(bonos_out, key=lambda b: b["operaciones"])
+        analisis_bonos = {
+            "mepAl30": al30["mepImplicito"],
+            "mepGd30": gd30["mepImplicito"],
+            "mepPromedio": avg_mep,
+            "spreadLeyNyPct": round(spread_ny, 2),
+            "masLiquido": most_liquid["tickerArs"],
+            "masLiquidoOps": most_liquid["operaciones"],
+        }
+
+    # Paridades
     bcra_usd_val = bcra_items.get("USD", {}).get("tipoCotizacion") or (of_item["venta"] if of_item else 1630.0)
     clp_ars = float(dolarapi_monedas.get("CLP", {}).get("venta") or 1.6058)
     uyu_ars = float(dolarapi_monedas.get("UYU", {}).get("venta") or 39.2396)
@@ -663,13 +923,22 @@ def main() -> int:
         "comparativa": comparativa,
         "historyDolares": history_dolares,
         "historyBcra": history_bcra,
+        "historyRiesgo": history_riesgo,
+        "inversores": {
+            "stablecoins": stablecoins,
+            "bonos": bonos_out,
+            "analisisBonos": analisis_bonos,
+            "acciones": acciones_out,
+            "riesgoPais": riesgo_pais_actual,
+            "inflacion": inflacion_reciente,
+            "plazoFijo": plazo_fijo_top,
+        },
         "outliers": all_outliers,
         "mepOutlier": mep_outlier_info,
         "checks": checks,
     }
 
     DATA_PATH.parent.mkdir(parents=True, exist_ok=True)
-    # Write atomically
     tmp_path = DATA_PATH.with_suffix(".json.tmp")
     tmp_path.write_text(json.dumps(payload, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
     os.replace(tmp_path, DATA_PATH)

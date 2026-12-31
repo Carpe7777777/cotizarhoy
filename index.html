@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>CotizarHoy — Cotizaciones del dólar, euro y real en Argentina</title>
-  <meta name="description" content="Cotizaciones actualizadas del dólar oficial, blue, MEP, CCL, cripto, tarjeta, euro y real en Argentina con fuentes oficiales (BCRA y BNA), conversor cruzado y comparativa para pagar en el exterior." />
+  <title>CotizarHoy — Dólar, Monedas, Crypto Estables, Bonos y Acciones</title>
+  <meta name="description" content="Cotizaciones actualizadas del dólar oficial, blue, MEP, CCL, cripto, tarjeta, euro, real, stablecoins (USDT/USDC/DAI), bonos soberanos y acciones líderes de Argentina." />
   <style>
     :root {
       --bg: #f6f7f9;
@@ -19,13 +19,16 @@
       --secondary: #e6f4f2;
       --secondary-fg: #0f5f59;
       --success: #15803d;
+      --success-bg: rgba(21, 128, 61, 0.1);
       --warning: #b45309;
       --warning-bg: #fef3c7;
       --error: #b91c1c;
+      --error-bg: rgba(185, 28, 28, 0.1);
       --chart-1: #0f766e;
       --chart-2: #1d4ed8;
       --chart-3: #b45309;
       --chart-4: #475569;
+      --tooltip-bg: rgba(255, 255, 255, 0.96);
       --shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
       --radius: 14px;
     }
@@ -43,13 +46,16 @@
       --secondary: #133230;
       --secondary-fg: #5eead4;
       --success: #4ade80;
+      --success-bg: rgba(74, 222, 128, 0.12);
       --warning: #f59e0b;
       --warning-bg: rgba(245, 158, 11, 0.14);
       --error: #f87171;
+      --error-bg: rgba(248, 113, 113, 0.12);
       --chart-1: #2dd4bf;
       --chart-2: #60a5fa;
       --chart-3: #fbbf24;
       --chart-4: #94a3b8;
+      --tooltip-bg: rgba(20, 27, 36, 0.96);
       --shadow: none;
     }
 
@@ -158,6 +164,7 @@
       border: none; background: transparent; color: var(--muted);
       font-size: 12px; font-weight: 600; padding: 5px 10px;
       border-radius: 7px; cursor: pointer; transition: background 0.15s, color 0.15s;
+      white-space: nowrap;
     }
     .seg button.active { background: var(--primary); color: var(--primary-fg); }
 
@@ -166,6 +173,11 @@
       display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; margin-bottom: 24px;
     }
     @media (min-width: 900px) { .summary-grid { grid-template-columns: repeat(4, 1fr); } }
+
+    .three-grid {
+      display: grid; grid-template-columns: 1fr; gap: 12px;
+    }
+    @media (min-width: 720px) { .three-grid { grid-template-columns: repeat(3, 1fr); } }
 
     .card-grid {
       display: grid; grid-template-columns: 1fr; gap: 12px;
@@ -214,16 +226,87 @@
       font-size: 11px; font-weight: 700; padding: 1px 6px; border-radius: 5px;
       background: var(--warning); color: #ffffff;
     }
+    .tag-pill {
+      display: inline-block; padding: 2px 7px; border-radius: 6px;
+      font-size: 11px; font-weight: 700;
+    }
+    .tag-ok { background: var(--success-bg); color: var(--success); }
+    .tag-err { background: var(--error-bg); color: var(--error); }
+    .tag-neutral { background: var(--card-subtle); color: var(--muted); }
+
+    /* Interactive Chart */
+    .chart-controls {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
+      margin-bottom: 12px;
+    }
+    .legend-list { display: flex; flex-wrap: wrap; gap: 8px; }
+    .legend-btn {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 4px 10px; border-radius: 999px;
+      border: 1px solid var(--border); background: var(--bg);
+      color: var(--text); font-size: 12px; font-weight: 600;
+      cursor: pointer; transition: opacity 0.15s, border-color 0.15s;
+    }
+    .legend-btn:hover { border-color: var(--primary); }
+    .legend-btn.off { opacity: 0.4; text-decoration: line-through; }
+    .legend-swatch { width: 10px; height: 3px; border-radius: 2px; display: inline-block; }
+
+    .chart-stage {
+      position: relative;
+      width: 100%;
+      user-select: none;
+      touch-action: pan-y;
+    }
+    #history-svg {
+      width: 100%;
+      height: auto;
+      display: block;
+      cursor: crosshair;
+      overflow: visible;
+    }
+    .chart-tooltip {
+      position: absolute;
+      top: 12px;
+      left: 0;
+      z-index: 20;
+      min-width: 190px;
+      max-width: 240px;
+      background: var(--tooltip-bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      box-shadow: 0 8px 24px rgba(15, 23, 42, 0.14);
+      font-size: 12px;
+      pointer-events: none;
+      opacity: 0;
+      transform: translateY(2px);
+      transition: opacity 0.12s ease;
+    }
+    .chart-tooltip.show { opacity: 1; transform: translateY(0); }
+    .tt-date { font-weight: 700; margin-bottom: 6px; padding-bottom: 5px; border-bottom: 1px solid var(--border-soft); }
+    .tt-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 4px; }
+    .tt-name { display: inline-flex; align-items: center; gap: 6px; color: var(--muted); }
+    .tt-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+    .tt-val { font-weight: 700; text-align: right; }
+    .tt-delta { font-size: 11px; margin-left: 4px; }
+
+    .chart-stats {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 10px; margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--border-soft);
+    }
+    .stat-mini { background: var(--bg); border: 1px solid var(--border-soft); border-radius: 10px; padding: 9px 11px; }
 
     /* Table */
     .table-wrap { overflow-x: auto; }
-    table { width: 100%; border-collapse: collapse; min-width: 660px; font-size: 13.5px; }
+    table { width: 100%; border-collapse: collapse; min-width: 640px; font-size: 13.5px; }
     th {
       text-align: left; font-size: 12px; font-weight: 600; color: var(--muted);
       padding: 12px 14px; border-bottom: 1px solid var(--border);
+      white-space: nowrap;
     }
-    td { padding: 12px 14px; border-bottom: 1px solid var(--border-soft); }
+    td { padding: 11px 14px; border-bottom: 1px solid var(--border-soft); }
     tr:last-child td { border-bottom: none; }
+    tbody tr:hover { background: var(--bg); }
     .text-right { text-align: right; }
     .pill-mod {
       display: inline-block; padding: 2px 8px; border-radius: 6px;
@@ -253,7 +336,7 @@
       background: var(--bg); border: 1px solid var(--border);
     }
 
-    /* Country chips */
+    /* Country & sub-tab chips */
     .chips { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 4px; margin-bottom: 14px; scrollbar-width: none; }
     .chips::-webkit-scrollbar { display: none; }
     .chip {
@@ -273,6 +356,11 @@
     .rank-top { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; margin-bottom: 8px; }
     .bar-bg { height: 6px; border-radius: 999px; background: var(--card); overflow: hidden; }
     .bar-fill { height: 100%; border-radius: 999px; transition: width 0.25s ease; }
+
+    /* Mini bar for stock change */
+    .pct-bar-wrap { display: inline-flex; align-items: center; gap: 8px; justify-content: flex-end; }
+    .pct-bar { width: 48px; height: 5px; border-radius: 99px; background: var(--card-subtle); overflow: hidden; }
+    .pct-bar > span { display: block; height: 100%; border-radius: 99px; }
 
     /* Alert box */
     .note-box {
@@ -304,7 +392,6 @@
       box-shadow: 0 20px 50px rgba(0, 0, 0, 0.25);
     }
 
-    /* Footer */
     footer {
       margin-top: 32px; padding-top: 16px; border-top: 1px solid var(--border);
       display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px;
@@ -349,8 +436,9 @@
 
     <nav class="tabs" role="tablist" aria-label="Secciones">
       <button type="button" role="tab" class="tab-btn active" data-tab="tablero">Tablero</button>
-      <button type="button" role="tab" class="tab-btn" data-tab="comparativa">Comparativa oficial</button>
+      <button type="button" role="tab" class="tab-btn" data-tab="inversores">Inversores</button>
       <button type="button" role="tab" class="tab-btn" data-tab="evolucion">Evolución</button>
+      <button type="button" role="tab" class="tab-btn" data-tab="comparativa">Comparativa oficial</button>
       <button type="button" role="tab" class="tab-btn" data-tab="conversor">Conversor</button>
       <button type="button" role="tab" class="tab-btn" data-tab="pagar">Cómo pagar</button>
       <button type="button" role="tab" class="tab-btn" data-tab="calidad">
@@ -389,6 +477,200 @@
       <div class="card-grid" id="monedas-grid"></div>
     </section>
 
+    <!-- INVERSORES -->
+    <section id="panel-inversores" class="panel">
+      <div class="section-head">
+        <div>
+          <h2>Mercado e inversores</h2>
+          <p>Stablecoins en exchanges argentinos, bonos soberanos, acciones líderes BYMA y tasas de plazo fijo.</p>
+        </div>
+      </div>
+
+      <div class="summary-grid" id="inv-kpi-grid"></div>
+
+      <div class="chips" id="inv-subtabs" role="tablist" aria-label="Subsecciones de inversores">
+        <button type="button" class="chip active" data-inv-tab="crypto">Crypto estables</button>
+        <button type="button" class="chip" data-inv-tab="bonos">Bonos soberanos</button>
+        <button type="button" class="chip" data-inv-tab="acciones">Acciones BYMA</button>
+        <button type="button" class="chip" data-inv-tab="tasas">Plazo Fijo vs. Inflación</button>
+      </div>
+
+      <!-- Crypto estables -->
+      <div id="inv-panel-crypto">
+        <div class="section-head">
+          <div>
+            <h2 style="font-size:15px;">Dólar crypto por exchange (precios netos)</h2>
+            <p>Incluye comisiones informadas por CriptoYa (<code>totalBid</code> / <code>totalAsk</code>).</p>
+          </div>
+          <div style="display:flex; flex-wrap:wrap; gap:8px;">
+            <div class="seg" role="group" aria-label="Elegir stablecoin">
+              <button type="button" class="coin-btn active" data-coin="USDT">USDT</button>
+              <button type="button" class="coin-btn" data-coin="USDC">USDC</button>
+              <button type="button" class="coin-btn" data-coin="DAI">DAI</button>
+            </div>
+            <div class="seg" role="group" aria-label="Ordenar exchanges">
+              <button type="button" class="csort-btn active" data-csort="venta">Mejor para comprar</button>
+              <button type="button" class="csort-btn" data-csort="compra">Mejor para vender</button>
+            </div>
+          </div>
+        </div>
+        <div class="three-grid" id="crypto-highlights" style="margin-bottom:14px;"></div>
+        <div class="card" style="padding:0;">
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Exchange / Billetera</th>
+                  <th class="text-right">Te pagan (Venta)</th>
+                  <th class="text-right">Pagás (Compra)</th>
+                  <th class="text-right">Spread</th>
+                  <th>Referencia</th>
+                </tr>
+              </thead>
+              <tbody id="crypto-body"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- Bonos soberanos -->
+      <div id="inv-panel-bonos" style="display:none;">
+        <div class="three-grid" id="bonos-analisis" style="margin-bottom:14px;"></div>
+        <div class="card" style="padding:0;">
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Bono</th>
+                  <th>Ley</th>
+                  <th class="text-right">Precio ARS</th>
+                  <th class="text-right">Var. ARS</th>
+                  <th class="text-right">Precio USD (D)</th>
+                  <th class="text-right">Var. USD</th>
+                  <th class="text-right">MEP implícito</th>
+                  <th class="text-right">Operaciones</th>
+                </tr>
+              </thead>
+              <tbody id="bonos-body"></tbody>
+            </table>
+          </div>
+        </div>
+        <div class="note-box" id="bonos-lectura"></div>
+      </div>
+
+      <!-- Acciones BYMA -->
+      <div id="panel-inv-acciones-wrap" style="display:none;">
+        <div class="three-grid" id="acciones-resumen" style="margin-bottom:14px;"></div>
+        <div class="section-head">
+          <div class="chips" id="sector-chips" style="margin-bottom:0;"></div>
+          <div class="seg" role="group" aria-label="Ordenar acciones">
+            <button type="button" class="asort-btn active" data-asort="ops">Liquidez</button>
+            <button type="button" class="asort-btn" data-asort="up">Mayor suba</button>
+            <button type="button" class="asort-btn" data-asort="down">Mayor baja</button>
+          </div>
+        </div>
+        <div class="card" style="padding:0;">
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Ticker</th>
+                  <th>Empresa</th>
+                  <th>Sector</th>
+                  <th class="text-right">Precio ARS</th>
+                  <th class="text-right">Variación diaria</th>
+                  <th class="text-right">Operaciones</th>
+                </tr>
+              </thead>
+              <tbody id="acciones-body"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- Plazo fijo vs Inflación -->
+      <div id="inv-panel-tasas" style="display:none;">
+        <div class="two-col">
+          <div class="card" style="padding:0;">
+            <div style="padding:14px 16px; border-bottom:1px solid var(--border-soft);">
+              <strong>Top 8 Plazo Fijo 30 días (TNA)</strong>
+              <div class="kpi-sub">Fuente: ArgentinaDatos</div>
+            </div>
+            <div class="table-wrap">
+              <table style="min-width:440px;">
+                <thead>
+                  <tr>
+                    <th>Entidad</th>
+                    <th class="text-right">TNA</th>
+                    <th class="text-right">Mensual aprox.</th>
+                    <th class="text-right">vs. Inflación</th>
+                  </tr>
+                </thead>
+                <tbody id="pf-body"></tbody>
+              </table>
+            </div>
+          </div>
+          <div class="card">
+            <strong style="font-size:14px;">Inflación mensual reciente</strong>
+            <div class="kpi-sub" style="margin-bottom:12px;">Últimos 6 meses publicados</div>
+            <div id="inflacion-bars"></div>
+            <div class="note-box" style="margin-top:14px; background:var(--bg);">
+              <strong>Lectura rápida:</strong> se compara la tasa mensual lineal (<code>TNA ÷ 12</code>) contra el último dato de inflación mensual informado.
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="note-box">
+        <strong>Aviso:</strong> los datos de stablecoins, bonos, acciones y tasas se actualizan 3 veces por día hábil desde fuentes públicas (CriptoYa, Data912 y ArgentinaDatos). Son únicamente informativos y <strong>no constituyen asesoramiento ni recomendación de inversión</strong>.
+      </div>
+    </section>
+
+    <!-- EVOLUCIÓN -->
+    <section id="panel-evolucion" class="panel">
+      <div class="section-head">
+        <div>
+          <h2>Evolución histórica real</h2>
+          <p>Pasá el cursor o deslizá el dedo sobre el gráfico para ver el detalle exacto de cada fecha.</p>
+        </div>
+        <div style="display:flex; flex-wrap:wrap; gap:8px;">
+          <div class="seg" role="group" aria-label="Serie">
+            <button type="button" class="chart-group-btn active" data-chart-group="dolares">Dólares</button>
+            <button type="button" class="chart-group-btn" data-chart-group="bcra">BCRA Oficial</button>
+            <button type="button" class="chart-group-btn" data-chart-group="riesgo">Riesgo País</button>
+          </div>
+          <div class="seg" role="group" aria-label="Rango temporal">
+            <button type="button" class="range-btn active" data-range="10">10D</button>
+            <button type="button" class="range-btn" data-range="30">30D</button>
+            <button type="button" class="range-btn" data-range="90">90D</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="chart-controls">
+          <div class="legend-list" id="chart-legend"></div>
+          <label id="outlier-wrap" style="display:none; align-items:center; gap:6px; font-size:12px; color:var(--muted); cursor:pointer;">
+            <input type="checkbox" id="chk-outlier" checked />
+            <span>Filtrar picos anómalos (&gt;15%)</span>
+          </label>
+        </div>
+
+        <div class="chart-stage" id="chart-stage">
+          <svg id="history-svg" viewBox="0 0 800 300" role="img" aria-label="Gráfico interactivo de evolución"></svg>
+          <div class="chart-tooltip" id="chart-tooltip" aria-live="polite"></div>
+        </div>
+
+        <div style="display:flex; flex-wrap:wrap; justify-content:space-between; gap:8px; margin-top:8px; font-size:12px; color:var(--muted);">
+          <span id="chart-hint">Tip: tocá una etiqueta de arriba para ocultar o mostrar esa línea y hacer zoom automático.</span>
+          <span id="chart-source" class="tabular"></span>
+        </div>
+
+        <div class="chart-stats" id="chart-stats"></div>
+      </div>
+      <div class="note-box" id="outlier-note" style="display:none;"></div>
+    </section>
+
     <!-- COMPARATIVA -->
     <section id="panel-comparativa" class="panel">
       <div class="section-head">
@@ -415,38 +697,6 @@
           </table>
         </div>
       </div>
-    </section>
-
-    <!-- EVOLUCIÓN -->
-    <section id="panel-evolucion" class="panel">
-      <div class="section-head">
-        <div>
-          <h2>Evolución histórica real (últimos 10 registros)</h2>
-          <p>Datos de ArgentinaDatos y API oficial del BCRA.</p>
-        </div>
-        <div class="seg" role="group" aria-label="Serie">
-          <button type="button" class="chart-group-btn active" data-chart-group="dolares">Dólares (venta)</button>
-          <button type="button" class="chart-group-btn" data-chart-group="bcra">BCRA Oficial</button>
-        </div>
-      </div>
-
-      <div class="card">
-        <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px; margin-bottom:12px; font-size:12px;">
-          <div id="chart-legend" style="display:flex; flex-wrap:wrap; gap:12px;"></div>
-          <label id="outlier-wrap" style="display:inline-flex; align-items:center; gap:6px; color:var(--muted); cursor:pointer;">
-            <input type="checkbox" id="chk-outlier" checked />
-            <span id="outlier-label">Filtrar picos anómalos (&gt;15%)</span>
-          </label>
-        </div>
-        <div class="table-wrap">
-          <svg id="history-svg" viewBox="0 0 760 280" style="width:100%; min-width:520px; display:block;" role="img" aria-label="Gráfico de evolución"></svg>
-        </div>
-        <div style="display:flex; flex-wrap:wrap; justify-content:space-between; gap:8px; margin-top:10px; padding-top:10px; border-top:1px solid var(--border-soft); font-size:12px; color:var(--muted);">
-          <span id="chart-readout">Pasá el cursor o tocá el gráfico para ver cada fecha.</span>
-          <span id="chart-source" class="tabular"></span>
-        </div>
-      </div>
-      <div class="note-box" id="outlier-note" style="display:none;"></div>
     </section>
 
     <!-- CONVERSOR -->
@@ -563,7 +813,7 @@
     </section>
 
     <footer>
-      <span id="footer-updated">CotizarHoy · Datos de BCRA, BNA, DolarApi y ArgentinaDatos.</span>
+      <span id="footer-updated">CotizarHoy · Datos de BCRA, BNA, DolarApi, ArgentinaDatos, CriptoYa y Data912.</span>
       <span>Valores informativos y de referencia. No constituyen asesoramiento financiero.</span>
     </footer>
   </div>
@@ -603,7 +853,7 @@
       const next = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
       document.documentElement.setAttribute('data-theme', next);
       localStorage.setItem('cotizarhoy-theme', next);
-      if (DATA && currentTab === 'evolucion') renderChart(lastHoverIdx);
+      if (DATA && currentTab === 'evolucion') buildChart();
     });
 
     // ---------- Helpers ----------
@@ -611,7 +861,14 @@
       if (n === null || n === undefined || Number.isNaN(Number(n))) return '—';
       return Number(n).toLocaleString('es-AR', { minimumFractionDigits: dec, maximumFractionDigits: dec });
     };
-    const fmtPct = (n) => `${n > 0 ? '+' : ''}${n.toLocaleString('es-AR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}%`;
+    const fmtInt = (n) => (n === null || n === undefined || Number.isNaN(Number(n))) ? '—' : Math.round(Number(n)).toLocaleString('es-AR');
+    const fmtPct = (n) => `${n > 0 ? '+' : ''}${Number(n).toLocaleString('es-AR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}%`;
+    const fmtMonth = (iso) => {
+      if (!iso) return '';
+      const months = ['Ene', 'Feb', 'Mar', 'Abr', 'May', 'Jun', 'Jul', 'Ago', 'Sep', 'Oct', 'Nov', 'Dic'];
+      const [y, m] = iso.split('-');
+      return `${months[Number(m) - 1] || m} ${y.slice(-2)}`;
+    };
 
     function sparkline(vals, colorVar = '--chart-1') {
       if (!vals || vals.length < 2) return '';
@@ -628,14 +885,21 @@
     let currentFilter = 'todos';
     let currentMode = 'billetes';
     let currentChartGroup = 'dolares';
+    let currentChartRange = 10;
+    let hiddenSeries = {};
     let currentSide = 'venta';
     let currentDest = 'BR';
-    let lastHoverIdx = null;
+    let currentInvTab = 'crypto';
+    let currentCoin = 'USDT';
+    let currentCryptoSort = 'venta';
+    let currentSector = 'Todos';
+    let currentAccionesSort = 'ops';
+    let chartState = null;
 
     function byId(list, id) { return (list || []).find(x => x.id === id); }
     function monedaByCode(list, code) { return (list || []).find(x => x.codigo === code); }
 
-    // ---------- Renderers ----------
+    // ---------- Render All ----------
     function renderAll() {
       if (!DATA) return;
       const okCount = Object.values(DATA.sourcesStatus || {}).filter(v => v === 'ok').length;
@@ -653,8 +917,9 @@
       renderSummary();
       renderDolares();
       renderMonedas();
+      renderInversores();
       renderComparativa();
-      renderChart(lastHoverIdx);
+      if (currentTab === 'evolucion') buildChart();
       renderConversor();
       initPayDestinations();
       renderPayChips();
@@ -662,6 +927,7 @@
       renderChecks();
     }
 
+    // ---------- Tablero ----------
     function renderSummary() {
       const of = byId(DATA.dolares, 'oficial');
       const bl = byId(DATA.dolares, 'blue');
@@ -739,6 +1005,466 @@
         </button>`).join('');
     }
 
+    // ---------- Inversores ----------
+    function renderInversores() {
+      const inv = DATA.inversores || {};
+      const rp = inv.riesgoPais || {};
+      const ab = inv.analisisBonos || {};
+      const infList = inv.inflacion || [];
+      const lastInf = infList.length ? infList[infList.length - 1] : null;
+      const topPf = (inv.plazoFijo || [])[0];
+
+      const rpDiff = rp.diff || 0;
+      const rpCls = rpDiff <= 0 ? 'text-success' : 'text-error';
+
+      document.getElementById('inv-kpi-grid').innerHTML = `
+        <div class="card">
+          <div class="kpi-label">Riesgo País (EMBI+)</div>
+          <div class="kpi-value tabular">${rp.valor ? `${fmtInt(rp.valor)} pts` : '—'}</div>
+          <div class="kpi-sub tabular ${rpCls}">${rp.fecha ? `${rpDiff > 0 ? '+' : ''}${fmtInt(rpDiff)} pts · ${rp.fecha}` : ''}</div>
+        </div>
+        <div class="card">
+          <div class="kpi-label">MEP implícito (AL30/GD30)</div>
+          <div class="kpi-value tabular">${ab.mepPromedio ? `$ ${fmt(ab.mepPromedio)}` : '—'}</div>
+          <div class="kpi-sub tabular">${ab.spreadLeyNyPct !== undefined ? `Spread Ley NY: ${fmtPct(ab.spreadLeyNyPct)}` : ''}</div>
+        </div>
+        <div class="card">
+          <div class="kpi-label">Última inflación mensual</div>
+          <div class="kpi-value tabular">${lastInf ? `${fmt(lastInf.valor)}%` : '—'}</div>
+          <div class="kpi-sub">${lastInf ? fmtMonth(lastInf.fecha) : ''}</div>
+        </div>
+        <div class="card">
+          <div class="kpi-label">Mejor Plazo Fijo 30d</div>
+          <div class="kpi-value tabular">${topPf ? `${fmt(topPf.tnaPct)}% TNA` : '—'}</div>
+          <div class="kpi-sub">${topPf ? `${topPf.entidad} (${fmt(topPf.mensualPct)}%/mes)` : ''}</div>
+        </div>
+      `;
+
+      renderCrypto();
+      renderBonos();
+      renderAcciones();
+      renderTasas();
+    }
+
+    function renderCrypto() {
+      const scMap = (DATA.inversores && DATA.inversores.stablecoins) || {};
+      const raw = (scMap[currentCoin] || []).slice();
+      if (!raw.length) {
+        document.getElementById('crypto-highlights').innerHTML = '';
+        document.getElementById('crypto-body').innerHTML = '<tr><td colspan="5" style="color:var(--muted);">Sin datos disponibles para esta stablecoin.</td></tr>';
+        return;
+      }
+
+      const bestBuy = [...raw].sort((a, b) => a.venta - b.venta)[0];
+      const bestSell = [...raw].sort((a, b) => b.compra - a.compra)[0];
+      const minSpread = [...raw].sort((a, b) => a.spreadPct - b.spreadPct)[0];
+
+      document.getElementById('crypto-highlights').innerHTML = `
+        <div class="card">
+          <div class="kpi-label">Más barato para comprar ${currentCoin}</div>
+          <div class="kpi-value tabular text-success">$ ${fmt(bestBuy.venta)}</div>
+          <div class="kpi-sub">${bestBuy.nombre}</div>
+        </div>
+        <div class="card">
+          <div class="kpi-label">Mejor pago al vender ${currentCoin}</div>
+          <div class="kpi-value tabular text-primary">$ ${fmt(bestSell.compra)}</div>
+          <div class="kpi-sub">${bestSell.nombre}</div>
+        </div>
+        <div class="card">
+          <div class="kpi-label">Menor spread (compra/venta)</div>
+          <div class="kpi-value tabular">${fmt(minSpread.spreadPct)}%</div>
+          <div class="kpi-sub">${minSpread.nombre}</div>
+        </div>
+      `;
+
+      const rows = currentCryptoSort === 'venta'
+        ? raw.sort((a, b) => a.venta - b.venta)
+        : raw.sort((a, b) => b.compra - a.compra);
+
+      document.getElementById('crypto-body').innerHTML = rows.map(r => {
+        const badges = [];
+        if (r.exchange === bestBuy.exchange) badges.push('<span class="tag-pill tag-ok">Mejor compra</span>');
+        if (r.exchange === bestSell.exchange) badges.push('<span class="tag-pill tag-neutral">Mejor venta</span>');
+        return `
+          <tr>
+            <td><strong>${r.nombre}</strong></td>
+            <td class="text-right tabular">$ ${fmt(r.compra)}</td>
+            <td class="text-right tabular"><strong>$ ${fmt(r.venta)}</strong></td>
+            <td class="text-right tabular" style="color:var(--muted);">${fmt(r.spreadPct)}%</td>
+            <td>${badges.join(' ') || '<span style="font-size:12px; color:var(--muted);">—</span>'}</td>
+          </tr>`;
+      }).join('');
+    }
+
+    function renderBonos() {
+      const bonos = (DATA.inversores && DATA.inversores.bonos) || [];
+      const ab = (DATA.inversores && DATA.inversores.analisisBonos) || {};
+
+      document.getElementById('bonos-analisis').innerHTML = `
+        <div class="card">
+          <div class="kpi-label">MEP AL30 / GD30</div>
+          <div class="kpi-value tabular" style="font-size:20px;">$ ${ab.mepAl30 ? fmt(ab.mepAl30) : '—'} / $ ${ab.mepGd30 ? fmt(ab.mepGd30) : '—'}</div>
+          <div class="kpi-sub">Dólar implícito operando bonos</div>
+        </div>
+        <div class="card">
+          <div class="kpi-label">Prima Ley Nueva York (GD30 vs AL30)</div>
+          <div class="kpi-value tabular" style="font-size:20px;">${ab.spreadLeyNyPct !== undefined ? fmtPct(ab.spreadLeyNyPct) : '—'}</div>
+          <div class="kpi-sub">Diferencia de precio en USD</div>
+        </div>
+        <div class="card">
+          <div class="kpi-label">Bono con mayor volumen</div>
+          <div class="kpi-value tabular" style="font-size:20px;">${ab.masLiquido || '—'}</div>
+          <div class="kpi-sub tabular">${ab.masLiquidoOps ? `${fmtInt(ab.masLiquidoOps)} operaciones` : ''}</div>
+        </div>
+      `;
+
+      document.getElementById('bonos-body').innerHTML = bonos.map(b => {
+        const clsA = b.varArsPct >= 0 ? 'tag-ok' : 'tag-err';
+        const clsU = b.varUsdPct >= 0 ? 'tag-ok' : 'tag-err';
+        const leyCls = b.ley === 'Nueva York' ? 'ref' : '';
+        return `
+          <tr>
+            <td><strong>${b.tickerArs}</strong> <span style="font-size:12px; color:var(--muted);">/ ${b.tickerUsd}</span><div style="font-size:12px; color:var(--muted);">${b.nombre}</div></td>
+            <td><span class="pill-mod ${leyCls}">${b.ley}</span></td>
+            <td class="text-right tabular"><strong>$ ${fmt(b.precioArs, 0)}</strong></td>
+            <td class="text-right tabular"><span class="tag-pill ${clsA}">${fmtPct(b.varArsPct)}</span></td>
+            <td class="text-right tabular"><strong>US$ ${fmt(b.precioUsd)}</strong></td>
+            <td class="text-right tabular"><span class="tag-pill ${clsU}">${fmtPct(b.varUsdPct)}</span></td>
+            <td class="text-right tabular">$ ${fmt(b.mepImplicito)}</td>
+            <td class="text-right tabular" style="color:var(--muted);">${fmtInt(b.operaciones)}</td>
+          </tr>`;
+      }).join('');
+
+      document.getElementById('bonos-lectura').innerHTML = ab.mepPromedio
+        ? `<strong>Lectura cuantitativa:</strong> los bonos de <strong>Ley Nueva York (GD30D)</strong> cotizan <strong>${fmtPct(ab.spreadLeyNyPct)}</strong> respecto a <strong>Ley Argentina (AL30D)</strong>. El dólar MEP implícito promedia <strong>$ ${fmt(ab.mepPromedio)}</strong> (precio en ARS ÷ precio en especie D). El papel más líquido del panel es <strong>${ab.masLiquido}</strong>.`
+        : 'Sin suficientes datos para generar lectura de bonos.';
+    }
+
+    function renderAcciones() {
+      const all = (DATA.inversores && DATA.inversores.acciones) || [];
+      if (!all.length) {
+        document.getElementById('acciones-body').innerHTML = '<tr><td colspan="6" style="color:var(--muted);">Sin datos disponibles.</td></tr>';
+        return;
+      }
+
+      const ups = all.filter(a => a.varPct > 0).length;
+      const downs = all.filter(a => a.varPct < 0).length;
+      const best = [...all].sort((a, b) => b.varPct - a.varPct)[0];
+      const worst = [...all].sort((a, b) => a.varPct - b.varPct)[0];
+
+      document.getElementById('acciones-resumen').innerHTML = `
+        <div class="card">
+          <div class="kpi-label">Balance del panel líder</div>
+          <div class="kpi-value tabular" style="font-size:20px;"><span class="text-success">${ups} ▲</span> · <span class="text-error">${downs} ▼</span></div>
+          <div class="kpi-sub">${all.length - ups - downs} sin cambios</div>
+        </div>
+        <div class="card">
+          <div class="kpi-label">Mayor suba</div>
+          <div class="kpi-value tabular text-success" style="font-size:20px;">${best.symbol} ${fmtPct(best.varPct)}</div>
+          <div class="kpi-sub">${best.nombre}</div>
+        </div>
+        <div class="card">
+          <div class="kpi-label">Mayor baja</div>
+          <div class="kpi-value tabular text-error" style="font-size:20px;">${worst.symbol} ${fmtPct(worst.varPct)}</div>
+          <div class="kpi-sub">${worst.nombre}</div>
+        </div>
+      `;
+
+      const sectors = ['Todos', ...Array.from(new Set(all.map(a => a.sector)))];
+      const chipsEl = document.getElementById('sector-chips');
+      chipsEl.innerHTML = sectors.map(s => `<button type="button" class="chip ${s === currentSector ? 'active' : ''}" data-sector="${s}">${s}</button>`).join('');
+      chipsEl.querySelectorAll('.chip').forEach(btn => btn.addEventListener('click', () => {
+        currentSector = btn.dataset.sector;
+        renderAcciones();
+      }));
+
+      let filtered = all.filter(a => currentSector === 'Todos' || a.sector === currentSector);
+      if (currentAccionesSort === 'ops') filtered.sort((a, b) => b.operaciones - a.operaciones);
+      else if (currentAccionesSort === 'up') filtered.sort((a, b) => b.varPct - a.varPct);
+      else filtered.sort((a, b) => a.varPct - b.varPct);
+
+      const maxAbs = Math.max(1, ...all.map(a => Math.abs(a.varPct)));
+      document.getElementById('acciones-body').innerHTML = filtered.map(a => {
+        const up = a.varPct > 0, down = a.varPct < 0;
+        const col = up ? 'var(--success)' : (down ? 'var(--error)' : 'var(--muted)');
+        const cls = up ? 'text-success' : (down ? 'text-error' : '');
+        const w = Math.min(100, (Math.abs(a.varPct) / maxAbs) * 100);
+        return `
+          <tr>
+            <td><span class="qc-code">${a.symbol}</span></td>
+            <td><strong>${a.nombre}</strong></td>
+            <td style="color:var(--muted);">${a.sector}</td>
+            <td class="text-right tabular"><strong>$ ${fmt(a.precioArs)}</strong></td>
+            <td class="text-right tabular">
+              <div class="pct-bar-wrap">
+                <div class="pct-bar"><span style="width:${w.toFixed(0)}%; background:${col};"></span></div>
+                <strong class="${cls}" style="min-width:60px;">${fmtPct(a.varPct)}</strong>
+              </div>
+            </td>
+            <td class="text-right tabular" style="color:var(--muted);">${fmtInt(a.operaciones)}</td>
+          </tr>`;
+      }).join('');
+    }
+
+    function renderTasas() {
+      const inv = DATA.inversores || {};
+      const pf = inv.plazoFijo || [];
+      const inf = inv.inflacion || [];
+      const lastInf = inf.length ? inf[inf.length - 1].valor : null;
+
+      document.getElementById('pf-body').innerHTML = pf.map(p => {
+        const realDiff = lastInf !== null ? (p.mensualPct - lastInf) : null;
+        const cls = realDiff === null ? '' : (realDiff >= 0 ? 'tag-ok' : 'tag-err');
+        return `
+          <tr>
+            <td><strong>${p.entidad}</strong></td>
+            <td class="text-right tabular"><strong>${fmt(p.tnaPct)}%</strong></td>
+            <td class="text-right tabular">${fmt(p.mensualPct)}%</td>
+            <td class="text-right tabular">${realDiff !== null ? `<span class="tag-pill ${cls}">${fmtPct(realDiff)}</span>` : '—'}</td>
+          </tr>`;
+      }).join('');
+
+      const maxInf = Math.max(1, ...inf.map(i => i.valor));
+      document.getElementById('inflacion-bars').innerHTML = inf.map(i => `
+        <div style="margin-bottom:10px;">
+          <div style="display:flex; justify-content:space-between; font-size:12px; margin-bottom:4px;">
+            <span>${fmtMonth(i.fecha)}</span>
+            <strong class="tabular">${fmt(i.valor)}%</strong>
+          </div>
+          <div class="bar-bg"><div class="bar-fill" style="width:${((i.valor / maxInf) * 100).toFixed(1)}%; background:var(--chart-3);"></div></div>
+        </div>
+      `).join('');
+    }
+
+    // ---------- Interactive Chart (Zero-Flicker SVG + Floating Tooltip) ----------
+    function getChartDataset() {
+      if (currentChartGroup === 'bcra') return DATA.historyBcra || { labels: [], series: [] };
+      if (currentChartGroup === 'riesgo') return DATA.historyRiesgo || { labels: [], series: [] };
+      return DATA.historyDolares || { labels: [], series: [] };
+    }
+
+    function buildChart() {
+      const svg = document.getElementById('history-svg');
+      const tooltip = document.getElementById('chart-tooltip');
+      tooltip.classList.remove('show');
+
+      const ds = getChartDataset();
+      const isDol = currentChartGroup === 'dolares';
+      const isRiesgo = currentChartGroup === 'riesgo';
+      const unit = ds.unit || (isRiesgo ? 'PTS' : 'ARS');
+      const filterOn = document.getElementById('chk-outlier').checked;
+
+      const hasOutlierData = isDol && (ds.series || []).some(s => s.rawValues && s.rawValues.length);
+      document.getElementById('outlier-wrap').style.display = hasOutlierData ? 'inline-flex' : 'none';
+      const noteEl = document.getElementById('outlier-note');
+      if (hasOutlierData && DATA.mepOutlier) {
+        const o = DATA.mepOutlier;
+        noteEl.style.display = 'block';
+        noteEl.innerHTML = `<strong>Outlier real detectado:</strong> en <strong>MEP</strong> el <strong>${o.fecha}</strong> se reportó <strong>$ ${fmt(o.valorReportado)}</strong> (${fmtPct(o.variacionPct)} vs $ ${fmt(o.valorPrevio)}). Destildá el filtro de arriba para verlo.`;
+      } else {
+        noteEl.style.display = 'none';
+      }
+
+      const fullLabels = ds.labels || [];
+      const fullDates = ds.dates || fullLabels;
+      const totalN = fullLabels.length;
+      if (!totalN) {
+        svg.innerHTML = '';
+        document.getElementById('chart-stats').innerHTML = '';
+        chartState = null;
+        return;
+      }
+
+      const startIdx = Math.max(0, totalN - currentChartRange);
+      const labels = fullLabels.slice(startIdx);
+      const dates = fullDates.slice(startIdx);
+      const n = labels.length;
+
+      document.getElementById('chart-source').textContent = `${ds.note ? ds.note.split('·')[0].trim() : ''} · ${labels[0]} al ${labels[n - 1]}`;
+
+      const allSeries = (ds.series || []).filter(s => !s.hidden && s.values && s.values.length).map(s => {
+        const src = (!filterOn && s.rawValues) ? s.rawValues : s.values;
+        return { ...s, key: `${currentChartGroup}:${s.name}`, pts: src.slice(startIdx) };
+      });
+
+      // Legend toggle buttons
+      const legendEl = document.getElementById('chart-legend');
+      legendEl.innerHTML = allSeries.map(s => {
+        const off = !!hiddenSeries[s.key];
+        return `
+          <button type="button" class="legend-btn ${off ? 'off' : ''}" data-skey="${s.key}">
+            <span class="legend-swatch" style="background:var(${s.colorVar});"></span>
+            <span>${s.name}</span>
+          </button>`;
+      }).join('');
+      legendEl.querySelectorAll('.legend-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const k = btn.dataset.skey;
+          const visibleNow = allSeries.filter(x => !hiddenSeries[x.key]).length;
+          if (!hiddenSeries[k] && visibleNow <= 1) return; // Mantener al menos 1 línea visible
+          hiddenSeries[k] = !hiddenSeries[k];
+          buildChart();
+        });
+      });
+
+      const active = allSeries.filter(s => !hiddenSeries[s.key]);
+      const W = 800, H = 300, pL = 66, pR = 22, pT = 20, pB = 34;
+      const plotW = W - pL - pR, plotH = H - pT - pB;
+
+      const allVals = active.flatMap(s => s.pts).filter(v => v > 0);
+      const rMin = Math.min(...allVals), rMax = Math.max(...allVals);
+      const pad = (rMax - rMin) * 0.14 || (isRiesgo ? 20 : 10);
+      const minY = Math.max(0, Math.floor((rMin - pad) / (isRiesgo ? 10 : 5)) * (isRiesgo ? 10 : 5));
+      const maxY = Math.ceil((rMax + pad) / (isRiesgo ? 10 : 5)) * (isRiesgo ? 10 : 5);
+      const spanY = maxY - minY || 1;
+
+      const xAt = i => pL + (i / Math.max(1, n - 1)) * plotW;
+      const yAt = v => pT + plotH - ((v - minY) / spanY) * plotH;
+
+      let h = '<defs>';
+      active.forEach((s, idx) => {
+        h += `<linearGradient id="area-grad-${idx}" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="var(${s.colorVar})" stop-opacity="0.18" />
+          <stop offset="100%" stop-color="var(${s.colorVar})" stop-opacity="0.01" />
+        </linearGradient>`;
+      });
+      h += '</defs><g id="chart-base">';
+
+      // Horizontal grid & Y axis labels
+      for (let t = 0; t <= 4; t++) {
+        const val = minY + (t / 4) * spanY;
+        const y = yAt(val);
+        h += `<line x1="${pL}" y1="${y.toFixed(1)}" x2="${W - pR}" y2="${y.toFixed(1)}" stroke="var(--border)" stroke-dasharray="${t === 0 ? '' : '3,3'}" />`;
+        const lbl = isRiesgo ? fmtInt(val) : `$${Math.round(val).toLocaleString('es-AR')}`;
+        h += `<text x="${pL - 10}" y="${(y + 4).toFixed(1)}" text-anchor="end" fill="var(--muted)" font-size="12">${lbl}</text>`;
+      }
+
+      // X axis labels (evenly spaced, no overlap)
+      const maxLabels = 8;
+      const step = Math.max(1, Math.ceil((n - 1) / (maxLabels - 1)));
+      for (let i = 0; i < n; i++) {
+        if (i % step === 0 || i === n - 1) {
+          if (i !== n - 1 && n - 1 - i < step * 0.55) continue;
+          h += `<text x="${xAt(i).toFixed(1)}" y="${H - 10}" text-anchor="middle" fill="var(--muted)" font-size="12">${labels[i]}</text>`;
+        }
+      }
+
+      // Area fill only when 1 series is visible (super clean!)
+      if (active.length === 1) {
+        const s = active[0];
+        const lineD = s.pts.map((v, i) => `${i === 0 ? 'M' : 'L'}${xAt(i).toFixed(1)},${yAt(v).toFixed(1)}`).join(' ');
+        const areaD = `${lineD} L${xAt(n - 1).toFixed(1)},${(pT + plotH).toFixed(1)} L${xAt(0).toFixed(1)},${(pT + plotH).toFixed(1)} Z`;
+        h += `<path d="${areaD}" fill="url(#area-grad-0)" />`;
+      }
+
+      // Lines + subtle nodes when <= 30 points
+      active.forEach(s => {
+        const d = s.pts.map((v, i) => `${i === 0 ? 'M' : 'L'}${xAt(i).toFixed(1)},${yAt(v).toFixed(1)}`).join(' ');
+        h += `<path d="${d}" fill="none" stroke="var(${s.colorVar})" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round" />`;
+        if (n <= 15) {
+          s.pts.forEach((v, i) => {
+            h += `<circle cx="${xAt(i).toFixed(1)}" cy="${yAt(v).toFixed(1)}" r="2.8" fill="var(--card)" stroke="var(${s.colorVar})" stroke-width="1.8" />`;
+          });
+        } else {
+          const last = n - 1;
+          h += `<circle cx="${xAt(last).toFixed(1)}" cy="${yAt(s.pts[last]).toFixed(1)}" r="3.6" fill="var(${s.colorVar})" />`;
+        }
+      });
+
+      h += '</g><g id="chart-overlay" style="pointer-events:none;"></g>';
+      svg.innerHTML = h;
+
+      // Summary stats cards below chart
+      document.getElementById('chart-stats').innerHTML = active.map(s => {
+        const first = s.pts[0], last = s.pts[s.pts.length - 1];
+        const minV = Math.min(...s.pts), maxV = Math.max(...s.pts);
+        const diffPct = first > 0 ? ((last - first) / first) * 100 : 0;
+        const valFmt = v => isRiesgo ? `${fmtInt(v)} pts` : `$ ${fmt(v)}`;
+        const cls = isRiesgo ? (diffPct <= 0 ? 'text-success' : 'text-error') : (diffPct >= 0 ? 'text-warning' : 'text-success');
+        return `
+          <div class="stat-mini">
+            <div style="display:flex; align-items:center; justify-content:space-between; gap:6px;">
+              <span style="font-size:12px; color:var(--muted); display:inline-flex; align-items:center; gap:6px;">
+                <span class="legend-swatch" style="background:var(${s.colorVar});"></span>${s.name}
+              </span>
+              <strong class="tabular ${cls}" style="font-size:12px;">${fmtPct(diffPct)}</strong>
+            </div>
+            <div class="tabular" style="font-size:16px; font-weight:700; margin-top:4px;">${valFmt(last)}</div>
+            <div class="tabular" style="font-size:11px; color:var(--muted); margin-top:2px;">Mín ${valFmt(minV)} · Máx ${valFmt(maxV)}</div>
+          </div>`;
+      }).join('');
+
+      chartState = { W, H, pL, pR, pT, pB, plotW, plotH, n, labels, dates, active, xAt, yAt, isRiesgo, unit };
+    }
+
+    function updateChartOverlay(idx) {
+      if (!chartState) return;
+      const overlay = document.getElementById('chart-overlay');
+      const tooltip = document.getElementById('chart-tooltip');
+      const stage = document.getElementById('chart-stage');
+      if (!overlay) return;
+
+      if (idx === null || idx < 0 || idx >= chartState.n) {
+        overlay.innerHTML = '';
+        tooltip.classList.remove('show');
+        return;
+      }
+
+      const { pT, plotH, active, xAt, yAt, labels, dates, W, isRiesgo } = chartState;
+      const hx = xAt(idx);
+      let oh = `<line x1="${hx.toFixed(1)}" y1="${pT}" x2="${hx.toFixed(1)}" y2="${pT + plotH}" stroke="var(--muted)" stroke-width="1.2" stroke-dasharray="4,3" />`;
+      active.forEach(s => {
+        const hy = yAt(s.pts[idx]);
+        oh += `<circle cx="${hx.toFixed(1)}" cy="${hy.toFixed(1)}" r="5" fill="var(${s.colorVar})" stroke="var(--card)" stroke-width="2.2" />`;
+      });
+      overlay.innerHTML = oh;
+
+      // Tooltip content
+      const fullDate = dates[idx] && dates[idx].includes('-')
+        ? dates[idx].split('-').reverse().join('/')
+        : labels[idx];
+      let ttHtml = `<div class="tt-date tabular">${fullDate}</div>`;
+      active.forEach(s => {
+        const val = s.pts[idx];
+        const prev = idx > 0 ? s.pts[idx - 1] : val;
+        const delta = prev > 0 ? ((val - prev) / prev) * 100 : 0;
+        const dStr = idx === 0 ? '' : `<span class="tt-delta ${delta === 0 ? '' : (isRiesgo ? (delta < 0 ? 'text-success' : 'text-error') : (delta > 0 ? 'text-warning' : 'text-success'))}">${fmtPct(delta)}</span>`;
+        ttHtml += `
+          <div class="tt-row">
+            <span class="tt-name"><span class="tt-dot" style="background:var(${s.colorVar});"></span>${s.name}</span>
+            <span class="tt-val tabular">${isRiesgo ? `${fmtInt(val)} pts` : `$ ${fmt(val)}`}${dStr}</span>
+          </div>`;
+      });
+      tooltip.innerHTML = ttHtml;
+      tooltip.classList.add('show');
+
+      // Smart positioning inside stage
+      const stageW = stage.clientWidth;
+      const fracX = hx / W;
+      const cursorPx = fracX * stageW;
+      const ttW = tooltip.offsetWidth || 205;
+      let leftPx = cursorPx + 14;
+      if (leftPx + ttW > stageW - 6) leftPx = Math.max(6, cursorPx - ttW - 14);
+      tooltip.style.left = `${leftPx}px`;
+    }
+
+    const chartStage = document.getElementById('chart-stage');
+    function handleChartPointer(e) {
+      if (!chartState) return;
+      const svg = document.getElementById('history-svg');
+      const rect = svg.getBoundingClientRect();
+      if (!rect.width) return;
+      const relX = ((e.clientX - rect.left) / rect.width) * chartState.W;
+      const frac = (relX - chartState.pL) / chartState.plotW;
+      const clamped = Math.max(0, Math.min(1, frac));
+      const idx = Math.round(clamped * (chartState.n - 1));
+      updateChartOverlay(idx);
+    }
+    chartStage.addEventListener('pointermove', handleChartPointer);
+    chartStage.addEventListener('pointerdown', handleChartPointer);
+    chartStage.addEventListener('pointerleave', () => updateChartOverlay(null));
+
+    // ---------- Comparativa ----------
     function renderComparativa() {
       document.getElementById('comparativa-body').innerHTML = (DATA.comparativa || []).map(r => {
         const sp = r.compra !== null ? r.venta - r.compra : null;
@@ -756,85 +1482,7 @@
       }).join('');
     }
 
-    function renderChart(hoverIdx = null) {
-      const svg = document.getElementById('history-svg');
-      const isDol = currentChartGroup === 'dolares';
-      const ds = isDol ? DATA.historyDolares : DATA.historyBcra;
-      document.getElementById('outlier-wrap').style.display = isDol ? 'inline-flex' : 'none';
-      document.getElementById('chart-source').textContent = ds.note || '';
-
-      const noteEl = document.getElementById('outlier-note');
-      if (isDol && DATA.mepOutlier) {
-        const o = DATA.mepOutlier;
-        noteEl.style.display = 'block';
-        noteEl.innerHTML = `<strong>Outlier real detectado:</strong> en <strong>MEP</strong> el <strong>${o.fecha}</strong> se reportó <strong>$ ${fmt(o.valorReportado)}</strong> (${fmtPct(o.variacionPct)} vs $ ${fmt(o.valorPrevio)}). Destildá el filtro de arriba para verlo.`;
-      } else {
-        noteEl.style.display = 'none';
-      }
-
-      const filterOn = document.getElementById('chk-outlier').checked;
-      const series = (ds.series || []).filter(s => !s.hidden && s.values && s.values.length).map(s => ({
-        ...s,
-        pts: (!filterOn && s.rawValues) ? s.rawValues : s.values
-      }));
-      if (!series.length || !ds.labels.length) {
-        svg.innerHTML = '';
-        return;
-      }
-
-      document.getElementById('chart-legend').innerHTML = series.map(s => `
-        <span style="display:inline-flex; align-items:center; gap:6px;">
-          <span style="width:12px; height:2px; background:var(${s.colorVar}); display:inline-block;"></span>
-          <span>${s.name}</span>
-        </span>`).join('');
-
-      const W = 760, H = 280, pL = 62, pR = 20, pT = 18, pB = 34;
-      const plotW = W - pL - pR, plotH = H - pT - pB;
-      const all = series.flatMap(s => s.pts);
-      const rMin = Math.min(...all), rMax = Math.max(...all), m = (rMax - rMin) * 0.12 || 10;
-      const minY = Math.floor((rMin - m) / 10) * 10, maxY = Math.ceil((rMax + m) / 10) * 10, spanY = maxY - minY || 1;
-      const n = ds.labels.length;
-      const xAt = i => pL + (i / (Math.max(1, n - 1))) * plotW;
-      const yAt = v => pT + plotH - ((v - minY) / spanY) * plotH;
-
-      let h = '';
-      for (let t = 0; t <= 4; t++) {
-        const val = minY + (t / 4) * spanY, y = yAt(val);
-        h += `<line x1="${pL}" y1="${y.toFixed(1)}" x2="${W - pR}" y2="${y.toFixed(1)}" stroke="var(--border)" stroke-dasharray="3,3" />`;
-        h += `<text x="${pL - 8}" y="${(y + 4).toFixed(1)}" text-anchor="end" fill="var(--muted)" font-size="12">$${Math.round(val).toLocaleString('es-AR')}</text>`;
-      }
-      ds.labels.forEach((lbl, i) => {
-        h += `<text x="${xAt(i).toFixed(1)}" y="${H - 10}" text-anchor="middle" fill="var(--muted)" font-size="12">${lbl}</text>`;
-      });
-      series.forEach(s => {
-        const d = s.pts.map((v, i) => `${i === 0 ? 'M' : 'L'}${xAt(i).toFixed(1)},${yAt(v).toFixed(1)}`).join(' ');
-        h += `<path d="${d}" fill="none" stroke="var(${s.colorVar})" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round" />`;
-      });
-      if (hoverIdx !== null && hoverIdx >= 0 && hoverIdx < n) {
-        const hx = xAt(hoverIdx);
-        h += `<line x1="${hx.toFixed(1)}" y1="${pT}" x2="${hx.toFixed(1)}" y2="${pT + plotH}" stroke="var(--muted)" opacity="0.6" />`;
-        series.forEach(s => {
-          h += `<circle cx="${hx.toFixed(1)}" cy="${yAt(s.pts[hoverIdx]).toFixed(1)}" r="4.5" fill="var(${s.colorVar})" stroke="var(--card)" stroke-width="2" />`;
-        });
-      }
-      const cw = plotW / Math.max(1, n - 1);
-      for (let i = 0; i < n; i++) {
-        h += `<rect data-idx="${i}" x="${Math.max(pL, xAt(i) - cw / 2).toFixed(1)}" y="${pT}" width="${cw.toFixed(1)}" height="${plotH}" fill="transparent" style="cursor:crosshair;" />`;
-      }
-      svg.innerHTML = h;
-
-      const ro = document.getElementById('chart-readout');
-      if (hoverIdx !== null && hoverIdx >= 0 && hoverIdx < n) {
-        ro.innerHTML = `<strong>${ds.labels[hoverIdx]}</strong> — ` + series.map(s => `${s.name}: <strong>$ ${fmt(s.pts[hoverIdx])}</strong>`).join(' · ');
-      } else {
-        ro.textContent = 'Pasá el cursor o tocá el gráfico para ver cada fecha.';
-      }
-      svg.querySelectorAll('rect[data-idx]').forEach(el => {
-        el.addEventListener('mouseenter', () => { lastHoverIdx = Number(el.dataset.idx); renderChart(lastHoverIdx); });
-        el.addEventListener('click', () => { lastHoverIdx = Number(el.dataset.idx); renderChart(lastHoverIdx); });
-      });
-    }
-
+    // ---------- Conversor ----------
     function currencyList(code, side) {
       if (code === 'USD') return (DATA.dolares || []).map(d => ({ id: d.id, label: d.nombre, sub: d.tag, ars: d[side] }));
       if (code === 'EUR') {
@@ -918,6 +1566,7 @@
         </div>`).join('');
     }
 
+    // ---------- Cómo pagar ----------
     let PAY_DESTS = {};
     function initPayDestinations() {
       const p = DATA.paridades.unitsPerUsd;
@@ -1026,6 +1675,7 @@
       }).join('');
     }
 
+    // ---------- Control de calidad ----------
     function renderChecks() {
       document.getElementById('checks-list').innerHTML = (DATA.checks || []).map(c => {
         const ok = c.status === 'ok';
@@ -1035,7 +1685,7 @@
             <div style="flex:1;">
               <div style="display:flex; justify-content:space-between; gap:8px;">
                 <strong>${c.title}</strong>
-                <span style="font-size:12px; font-weight:700;" class="${ok ? 'text-success' : 'text-warning'}">${ok ? 'OK' : 'Retenido'}</span>
+                <span style="font-size:12px; font-weight:700;" class="${ok ? 'text-success' : 'text-warning'}">${ok ? 'OK' : 'Alerta'}</span>
               </div>
               <div style="font-size:12px; color:var(--muted); margin-top:2px;">${c.detail}</div>
             </div>
@@ -1068,7 +1718,32 @@
       currentTab = btn.dataset.tab;
       document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b === btn));
       document.querySelectorAll('.panel').forEach(p => p.classList.toggle('active', p.id === `panel-${currentTab}`));
-      if (DATA && currentTab === 'evolucion') renderChart(lastHoverIdx);
+      if (DATA && currentTab === 'evolucion') buildChart();
+    }));
+
+    document.querySelectorAll('[data-inv-tab]').forEach(btn => btn.addEventListener('click', () => {
+      currentInvTab = btn.dataset.invTab;
+      document.querySelectorAll('[data-inv-tab]').forEach(b => b.classList.toggle('active', b === btn));
+      document.getElementById('inv-panel-crypto').style.display = currentInvTab === 'crypto' ? 'block' : 'none';
+      document.getElementById('inv-panel-bonos').style.display = currentInvTab === 'bonos' ? 'block' : 'none';
+      document.getElementById('panel-inv-acciones-wrap').style.display = currentInvTab === 'acciones' ? 'block' : 'none';
+      document.getElementById('inv-panel-tasas').style.display = currentInvTab === 'tasas' ? 'block' : 'none';
+    }));
+
+    document.querySelectorAll('.coin-btn').forEach(btn => btn.addEventListener('click', () => {
+      currentCoin = btn.dataset.coin;
+      document.querySelectorAll('.coin-btn').forEach(b => b.classList.toggle('active', b === btn));
+      if (DATA) renderCrypto();
+    }));
+    document.querySelectorAll('.csort-btn').forEach(btn => btn.addEventListener('click', () => {
+      currentCryptoSort = btn.dataset.csort;
+      document.querySelectorAll('.csort-btn').forEach(b => b.classList.toggle('active', b === btn));
+      if (DATA) renderCrypto();
+    }));
+    document.querySelectorAll('.asort-btn').forEach(btn => btn.addEventListener('click', () => {
+      currentAccionesSort = btn.dataset.asort;
+      document.querySelectorAll('.asort-btn').forEach(b => b.classList.toggle('active', b === btn));
+      if (DATA) renderAcciones();
     }));
 
     document.querySelectorAll('.filter-btn').forEach(btn => btn.addEventListener('click', () => {
@@ -1085,13 +1760,15 @@
 
     document.querySelectorAll('.chart-group-btn').forEach(btn => btn.addEventListener('click', () => {
       currentChartGroup = btn.dataset.chartGroup;
-      lastHoverIdx = null;
       document.querySelectorAll('.chart-group-btn').forEach(b => b.classList.toggle('active', b === btn));
-      if (DATA) renderChart(null);
+      if (DATA) buildChart();
     }));
-
-    document.getElementById('chk-outlier').addEventListener('change', () => DATA && renderChart(lastHoverIdx));
-    document.getElementById('history-svg').addEventListener('mouseleave', () => { lastHoverIdx = null; if (DATA) renderChart(null); });
+    document.querySelectorAll('.range-btn').forEach(btn => btn.addEventListener('click', () => {
+      currentChartRange = Number(btn.dataset.range);
+      document.querySelectorAll('.range-btn').forEach(b => b.classList.toggle('active', b === btn));
+      if (DATA) buildChart();
+    }));
+    document.getElementById('chk-outlier').addEventListener('change', () => DATA && buildChart());
 
     document.getElementById('conv-amount').addEventListener('input', () => DATA && renderConversor());
     document.getElementById('conv-from').addEventListener('change', () => DATA && renderConversor());
