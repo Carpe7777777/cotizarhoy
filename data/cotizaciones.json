@@ -1,6 +1,6 @@
 {
-  "updatedAt": "2026-12-31T22:28:58.337273-03:00",
-  "updatedLabel": "31/12/2026 · 22:28 hs ART",
+  "updatedAt": "2027-01-01T17:56:43.262518-03:00",
+  "updatedLabel": "01/01/2027 · 17:56 hs ART",
   "cierreOficial": "2026-12-31",
   "sourcesStatus": {
     "dolarapi_dolares": "ok",
@@ -41,7 +41,7 @@
       "nota": "Valor de pizarra minorista del Banco de la Nación Argentina. Base para dólar tarjeta y brecha.",
       "serie": [
         1650.0,
-        1650.0,
+        1655.0,
         1655.0,
         1655.0,
         1655.0,
@@ -61,14 +61,13 @@
       "tag": "Mercado informal",
       "compra": 1695.0,
       "venta": 1715.0,
-      "fecha": "31/12/2026 · 22:21 ART",
+      "fecha": "01/01/2027 · 17:02 ART",
       "fuente": "DolarApi / Ámbito",
       "status": "ok",
       "statusText": "Verificado",
       "nota": "Cotización de referencia del mercado paralelo, cruzada con Ámbito Financiero.",
       "serie": [
         1690.0,
-        1690.0,
         1705.0,
         1705.0,
         1705.0,
@@ -78,6 +77,7 @@
         1705.0,
         1720.0,
         1720.0,
+        1715.0,
         1715.0
       ]
     },
@@ -88,13 +88,12 @@
       "tag": "Mercado bursátil",
       "compra": 1641.4,
       "venta": 1667.5,
-      "fecha": "31/12/2026 · 22:21 ART",
+      "fecha": "01/01/2027 · 17:02 ART",
       "fuente": "DolarApi / Ámbito",
       "status": "ok",
       "statusText": "Verificado",
       "nota": "Precio implícito por compra y venta de bonos locales.",
       "serie": [
-        1661.3,
         1661.3,
         1672.6,
         1673.7,
@@ -105,6 +104,7 @@
         1664.79,
         1652.0,
         1652.7,
+        1667.5,
         1667.5
       ]
     },
@@ -115,13 +115,12 @@
       "tag": "Dólar cable / exterior",
       "compra": 1742.2,
       "venta": 1750.6,
-      "fecha": "31/12/2026 · 22:21 ART",
+      "fecha": "01/01/2027 · 17:02 ART",
       "fuente": "DolarApi",
       "status": "ok",
       "statusText": "Verificado",
       "nota": "Cotización bursátil utilizada para girar divisas al exterior. Ámbito último cierre: $ 1.762,29.",
       "serie": [
-        1748.2,
         1748.2,
         1762.4,
         1757.6,
@@ -132,6 +131,7 @@
         1751.3,
         1743.5,
         1741.1,
+        1750.6,
         1750.6
       ]
     },
@@ -149,7 +149,6 @@
       "nota": "Tipo de cambio entre bancos y empresas.",
       "serie": [
         1625.0,
-        1625.0,
         1628.0,
         1628.0,
         1629.0,
@@ -157,6 +156,7 @@
         1629.0,
         1629.0,
         1629.0,
+        1630.0,
         1630.0,
         1630.0,
         1630.0
@@ -176,7 +176,7 @@
       "nota": "Se calcula aplicando el 30% de percepción RG 5617 sobre el oficial venta.",
       "serie": [
         2145.0,
-        2145.0,
+        2151.5,
         2151.5,
         2151.5,
         2151.5,
@@ -194,15 +194,14 @@
       "nombre": "Dólar Cripto",
       "categoria": "mercado",
       "tag": "Stablecoins (USDT/USDC)",
-      "compra": 1753.79,
-      "venta": 1768.75,
-      "fecha": "31/12/2026 · 22:21 ART",
+      "compra": 1751.49,
+      "venta": 1765.55,
+      "fecha": "01/01/2027 · 17:02 ART",
       "fuente": "DolarApi",
       "status": "ok",
       "statusText": "Verificado",
       "nota": "Referencia basada en stablecoins dolarizadas; opera 24/7.",
       "serie": [
-        1747.91,
         1748.64,
         1755.56,
         1756.51,
@@ -213,7 +212,8 @@
         1749.86,
         1748.74,
         1743.03,
-        1756.6
+        1756.6,
+        1768.75
       ]
     }
   ],
@@ -335,7 +335,7 @@
       "tag": "Divisas · Oficial / BCRA",
       "compra": 285.03,
       "venta": 285.18,
-      "fecha": "31/12/2026 · 18:00 ART",
+      "fecha": "01/01/2027 · 16:59 ART",
       "fuente": "DolarApi / BCRA",
       "status": "ok",
       "statusText": "BCRA ref.: $ 285,25",
@@ -376,7 +376,7 @@
       "tag": "Oficial regional",
       "compra": 1.5919,
       "venta": 1.5919,
-      "fecha": "31/12/2026 · 18:00 ART",
+      "fecha": "01/01/2027 · 17:00 ART",
       "fuente": "DolarApi",
       "status": "ok",
       "statusText": "Por 1 CLP",
@@ -390,7 +390,7 @@
       "tag": "Oficial regional",
       "compra": 39.2618,
       "venta": 39.2621,
-      "fecha": "31/12/2026 · 18:00 ART",
+      "fecha": "01/01/2027 · 16:59 ART",
       "fuente": "DolarApi",
       "status": "ok",
       "statusText": "Por 1 UYU",
@@ -488,7 +488,7 @@
       "mod": "Divisas",
       "compra": 1717.13,
       "venta": 1730.73,
-      "fecha": "31/12/2026 · 18:00 ART"
+      "fecha": "01/01/2027 · 16:59 ART"
     },
     {
       "moneda": "Euro (EUR)",
@@ -512,7 +512,7 @@
       "mod": "Divisas",
       "compra": 285.03,
       "venta": 285.18,
-      "fecha": "31/12/2026 · 18:00 ART"
+      "fecha": "01/01/2027 · 16:59 ART"
     },
     {
       "moneda": "Real (BRL)",
@@ -525,7 +525,6 @@
   ],
   "historyDolares": {
     "labels": [
-      "02/10",
       "03/10",
       "04/10",
       "05/10",
@@ -614,10 +613,10 @@
       "27/12",
       "28/12",
       "29/12",
-      "30/12"
+      "30/12",
+      "31/12"
     ],
     "dates": [
-      "2026-10-02",
       "2026-10-03",
       "2026-10-04",
       "2026-10-05",
@@ -706,16 +705,16 @@
       "2026-12-27",
       "2026-12-28",
       "2026-12-29",
-      "2026-12-30"
+      "2026-12-30",
+      "2026-12-31"
     ],
     "unit": "ARS",
-    "note": "Fuente: ArgentinaDatos · 02/10 al 30/12",
+    "note": "Fuente: ArgentinaDatos · 03/10 al 31/12",
     "series": [
       {
         "name": "Oficial",
         "colorVar": "--chart-1",
         "values": [
-          1540.0,
           1540.0,
           1540.0,
           1540.0,
@@ -804,6 +803,7 @@
           1655.0,
           1655.0,
           1655.0,
+          1655.0,
           1655.0
         ]
       },
@@ -811,7 +811,6 @@
         "name": "Blue",
         "colorVar": "--chart-2",
         "values": [
-          1560.0,
           1560.0,
           1560.0,
           1545.0,
@@ -900,6 +899,7 @@
           1705.0,
           1720.0,
           1720.0,
+          1715.0,
           1715.0
         ]
       },
@@ -907,7 +907,6 @@
         "name": "MEP (Bolsa)",
         "colorVar": "--chart-3",
         "values": [
-          1551.9,
           1551.9,
           1551.9,
           1537.9,
@@ -996,6 +995,7 @@
           1664.79,
           1652.0,
           1652.7,
+          1667.5,
           1667.5
         ]
       },
@@ -1003,7 +1003,6 @@
         "name": "CCL",
         "colorVar": "--chart-4",
         "values": [
-          1623.8,
           1623.8,
           1623.8,
           1610.8,
@@ -1092,6 +1091,7 @@
           1751.3,
           1743.5,
           1741.1,
+          1750.6,
           1750.6
         ]
       }
@@ -1465,7 +1465,6 @@
   },
   "historyRiesgo": {
     "labels": [
-      "27/08",
       "28/08",
       "31/08",
       "01/09",
@@ -1554,10 +1553,10 @@
       "25/12",
       "28/12",
       "29/12",
-      "30/12"
+      "30/12",
+      "31/12"
     ],
     "dates": [
-      "2026-08-27",
       "2026-08-28",
       "2026-08-31",
       "2026-09-01",
@@ -1646,16 +1645,16 @@
       "2026-12-25",
       "2026-12-28",
       "2026-12-29",
-      "2026-12-30"
+      "2026-12-30",
+      "2026-12-31"
     ],
     "unit": "PTS",
-    "note": "Fuente: ArgentinaDatos (EMBI+ JP Morgan) · 27/08 al 30/12",
+    "note": "Fuente: ArgentinaDatos (EMBI+ JP Morgan) · 28/08 al 31/12",
     "series": [
       {
         "name": "Riesgo País (pts)",
         "colorVar": "--chart-3",
         "values": [
-          509.0,
           512.0,
           512.0,
           501.0,
@@ -1744,6 +1743,7 @@
           791.0,
           794.0,
           803.0,
+          801.0,
           801.0
         ]
       }
@@ -1755,8 +1755,8 @@
         {
           "exchange": "binance",
           "nombre": "Binance",
-          "compra": 1736.05,
-          "venta": 1756.32,
+          "compra": 1737.63,
+          "venta": 1757.92,
           "spreadPct": 1.17
         },
         {
@@ -1776,23 +1776,16 @@
         {
           "exchange": "binancep2p",
           "nombre": "Binance P2P",
-          "compra": 1764.0,
-          "venta": 1768.0,
-          "spreadPct": 0.23
+          "compra": 1760.47,
+          "venta": 1767.38,
+          "spreadPct": 0.39
         },
         {
           "exchange": "letsbit",
           "nombre": "Let'sBit",
-          "compra": 1732.43,
-          "venta": 1769.44,
-          "spreadPct": 2.14
-        },
-        {
-          "exchange": "bybitp2p",
-          "nombre": "Bybit P2P",
-          "compra": 1768.0,
-          "venta": 1769.49,
-          "spreadPct": 0.08
+          "compra": 1732.53,
+          "venta": 1769.46,
+          "spreadPct": 2.13
         },
         {
           "exchange": "fiwind",
@@ -1802,46 +1795,39 @@
           "spreadPct": 1.14
         },
         {
-          "exchange": "ripioexchange",
-          "nombre": "Ripio Trade",
-          "compra": 1750.3,
-          "venta": 1770.81,
-          "spreadPct": 1.17
+          "exchange": "bitsoalpha",
+          "nombre": "Bitso Alpha",
+          "compra": 1751.39,
+          "venta": 1772.91,
+          "spreadPct": 1.23
+        },
+        {
+          "exchange": "nexo",
+          "nombre": "Nexo",
+          "compra": 1748.88,
+          "venta": 1773.2,
+          "spreadPct": 1.39
         },
         {
           "exchange": "belo",
           "nombre": "Belo",
           "compra": 1751.0,
-          "venta": 1772.0,
-          "spreadPct": 1.2
-        },
-        {
-          "exchange": "nexo",
-          "nombre": "Nexo",
-          "compra": 1747.91,
-          "venta": 1772.22,
-          "spreadPct": 1.39
-        },
-        {
-          "exchange": "cryptomktpro",
-          "nombre": "CryptoMKT Pro",
-          "compra": 1741.9,
-          "venta": 1774.42,
-          "spreadPct": 1.87
+          "venta": 1774.0,
+          "spreadPct": 1.31
         },
         {
           "exchange": "lemoncash",
           "nombre": "Lemon Cash",
-          "compra": 1684.9,
-          "venta": 1777.14,
+          "compra": 1685.28,
+          "venta": 1777.54,
           "spreadPct": 5.47
         },
         {
-          "exchange": "bitsoalpha",
-          "nombre": "Bitso Alpha",
-          "compra": 1755.68,
-          "venta": 1778.52,
-          "spreadPct": 1.3
+          "exchange": "ripioexchange",
+          "nombre": "Ripio Trade",
+          "compra": 1760.15,
+          "venta": 1778.45,
+          "spreadPct": 1.04
         },
         {
           "exchange": "decrypto",
@@ -1851,33 +1837,40 @@
           "spreadPct": 3.26
         },
         {
-          "exchange": "ripio",
-          "nombre": "Ripio",
-          "compra": 1732.61,
-          "venta": 1781.35,
-          "spreadPct": 2.81
+          "exchange": "cryptomktpro",
+          "nombre": "CryptoMKT Pro",
+          "compra": 1743.56,
+          "venta": 1782.44,
+          "spreadPct": 2.23
         },
         {
           "exchange": "satoshitango",
           "nombre": "SatoshiTango",
-          "compra": 1739.04,
-          "venta": 1789.92,
-          "spreadPct": 2.93
+          "compra": 1737.11,
+          "venta": 1787.92,
+          "spreadPct": 2.92
+        },
+        {
+          "exchange": "ripio",
+          "nombre": "Ripio",
+          "compra": 1737.11,
+          "venta": 1789.08,
+          "spreadPct": 2.99
         }
       ],
       "USDC": [
         {
           "exchange": "binance",
           "nombre": "Binance",
-          "compra": 1729.37,
-          "venta": 1760.32,
-          "spreadPct": 1.79
+          "compra": 1739.02,
+          "venta": 1759.32,
+          "spreadPct": 1.17
         },
         {
           "exchange": "tiendacrypto",
           "nombre": "TiendaCrypto",
-          "compra": 1717.49,
-          "venta": 1764.61,
+          "compra": 1717.39,
+          "venta": 1764.51,
           "spreadPct": 2.74
         },
         {
@@ -1888,74 +1881,81 @@
           "spreadPct": 1.15
         },
         {
-          "exchange": "ripioexchange",
-          "nombre": "Ripio Trade",
-          "compra": 1750.53,
-          "venta": 1771.21,
-          "spreadPct": 1.18
-        },
-        {
           "exchange": "fiwind",
           "nombre": "Fiwind",
-          "compra": 1751.94,
-          "venta": 1771.96,
+          "compra": 1751.84,
+          "venta": 1771.86,
           "spreadPct": 1.14
         },
         {
           "exchange": "letsbit",
           "nombre": "Let'sBit",
-          "compra": 1731.38,
-          "venta": 1773.71,
+          "compra": 1731.52,
+          "venta": 1773.74,
           "spreadPct": 2.44
         },
         {
           "exchange": "nexo",
           "nombre": "Nexo",
-          "compra": 1749.83,
-          "venta": 1774.17,
+          "compra": 1750.72,
+          "venta": 1775.06,
           "spreadPct": 1.39
-        },
-        {
-          "exchange": "belo",
-          "nombre": "Belo",
-          "compra": 1750.3,
-          "venta": 1776.63,
-          "spreadPct": 1.5
-        },
-        {
-          "exchange": "lemoncash",
-          "nombre": "Lemon Cash",
-          "compra": 1686.76,
-          "venta": 1779.11,
-          "spreadPct": 5.48
         },
         {
           "exchange": "bitsoalpha",
           "nombre": "Bitso Alpha",
-          "compra": 1755.9,
-          "venta": 1779.36,
-          "spreadPct": 1.34
+          "compra": 1752.86,
+          "venta": 1775.2,
+          "spreadPct": 1.27
         },
         {
-          "exchange": "ripio",
-          "nombre": "Ripio",
-          "compra": 1733.0,
-          "venta": 1789.37,
-          "spreadPct": 3.25
+          "exchange": "ripioexchange",
+          "nombre": "Ripio Trade",
+          "compra": 1755.08,
+          "venta": 1776.88,
+          "spreadPct": 1.24
         },
         {
-          "exchange": "cryptomkt",
-          "nombre": "CryptoMKT",
-          "compra": 1725.85,
-          "venta": 1793.91,
-          "spreadPct": 3.94
+          "exchange": "belo",
+          "nombre": "Belo",
+          "compra": 1750.21,
+          "venta": 1778.54,
+          "spreadPct": 1.62
+        },
+        {
+          "exchange": "lemoncash",
+          "nombre": "Lemon Cash",
+          "compra": 1687.05,
+          "venta": 1779.42,
+          "spreadPct": 5.48
+        },
+        {
+          "exchange": "bybitp2p",
+          "nombre": "Bybit P2P",
+          "compra": 1750.0,
+          "venta": 1789.5,
+          "spreadPct": 2.26
         },
         {
           "exchange": "satoshitango",
           "nombre": "SatoshiTango",
-          "compra": 1742.89,
-          "venta": 1794.58,
+          "compra": 1740.8,
+          "venta": 1792.43,
           "spreadPct": 2.97
+        },
+        {
+          "exchange": "ripio",
+          "nombre": "Ripio",
+          "compra": 1737.52,
+          "venta": 1796.54,
+          "spreadPct": 3.4
+        },
+        {
+          "exchange": "cryptomkt",
+          "nombre": "CryptoMKT",
+          "compra": 1727.44,
+          "venta": 1802.48,
+          "spreadPct": 4.34
         }
       ],
       "DAI": [
@@ -1967,25 +1967,25 @@
           "spreadPct": 1.15
         },
         {
-          "exchange": "ripio",
-          "nombre": "Ripio",
-          "compra": 1732.29,
-          "venta": 1775.51,
-          "spreadPct": 2.5
-        },
-        {
           "exchange": "letsbit",
           "nombre": "Let'sBit",
-          "compra": 1729.08,
+          "compra": 1729.33,
           "venta": 1775.62,
-          "spreadPct": 2.69
+          "spreadPct": 2.68
+        },
+        {
+          "exchange": "ripio",
+          "nombre": "Ripio",
+          "compra": 1736.97,
+          "venta": 1782.62,
+          "spreadPct": 2.63
         },
         {
           "exchange": "satoshitango",
           "nombre": "SatoshiTango",
-          "compra": 1742.7,
-          "venta": 1795.71,
-          "spreadPct": 3.04
+          "compra": 1740.61,
+          "venta": 1792.58,
+          "spreadPct": 2.99
         },
         {
           "exchange": "decrypto",
@@ -1997,9 +1997,9 @@
         {
           "exchange": "cryptomkt",
           "nombre": "CryptoMKT",
-          "compra": 1724.82,
-          "venta": 1799.56,
-          "spreadPct": 4.33
+          "compra": 1726.32,
+          "venta": 1808.06,
+          "spreadPct": 4.73
         }
       ]
     },
@@ -2257,9 +2257,9 @@
     ],
     "riesgoPais": {
       "valor": 801.0,
-      "valorPrevio": 803.0,
-      "diff": -2.0,
-      "fecha": "2026-12-30"
+      "valorPrevio": 801.0,
+      "diff": 0.0,
+      "fecha": "2026-12-31"
     },
     "inflacion": [
       {
@@ -2361,7 +2361,7 @@
     {
       "status": "ok",
       "title": "Crypto estables (CriptoYa)",
-      "detail": "USDT (16 exchanges), USDC (13), DAI (6) validados con bid ≤ ask."
+      "detail": "USDT (15 exchanges), USDC (14), DAI (6) validados con bid ≤ ask."
     },
     {
       "status": "ok",
